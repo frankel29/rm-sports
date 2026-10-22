@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Kits;
 
 use App\Domain\Catalogo\Models\Kit;
-use App\Filament\RelationManagers\PreciosVentaRelationManager;
 use App\Filament\Resources\Kits\Pages\CreateKit;
 use App\Filament\Resources\Kits\Pages\EditKit;
 use App\Filament\Resources\Kits\Pages\ListKits;
@@ -42,9 +41,8 @@ class KitResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            PreciosVentaRelationManager::class,
-        ];
+        // Sin pestaña de precios: un conjunto cuesta la suma de sus piezas en la talla elegida.
+        return [];
     }
 
     public static function getPages(): array

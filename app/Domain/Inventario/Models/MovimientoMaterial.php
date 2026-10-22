@@ -23,6 +23,11 @@ class MovimientoMaterial extends Model
 
     public const UPDATED_AT = null;
 
+    protected static function heredaResponsable(): bool
+    {
+        return true;
+    }
+
     protected $fillable = [
         'material_id',
         'tipo',

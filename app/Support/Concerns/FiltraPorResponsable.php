@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * movimientos). Si el usuario autenticado tiene una línea asignada:
  *
  * - LECTURA: solo ve registros de su línea o sin línea asignada (compartidos).
- * - ESCRITURA: todo lo que cree o edite queda forzado a su propia línea,
+ * - ESCRITURA: todo lo que cree o edite queda forzado a su propia línea
+ *   (salvo modelos que heredan la línea, ver heredaResponsable()),
  *   sin importar qué se haya enviado desde el formulario — así un usuario
  *   de línea no puede "mover" un registro a la otra línea ni crear uno ahí.
  * - COMPARTIDOS: los ve pero no puede editarlos ni borrarlos (si los editara,
@@ -45,7 +46,7 @@ trait FiltraPorResponsable
         });
 
         static::creating(function (Model $model) {
-            if (AlcanceResponsable::activo()) {
+            if (AlcanceResponsable::activo() && ! static::heredaResponsable()) {
                 $model->responsable_id = AlcanceResponsable::idActual();
             }
         });
@@ -64,6 +65,16 @@ trait FiltraPorResponsable
                 static::impedirSiEsCompartido($model);
             }
         });
+    }
+
+    /**
+     * true en registros cuya línea la fija el servicio a partir de lo que
+     * afectan (movimientos, líneas vendidas): un movimiento de un SKU de GL
+     * es de GL aunque lo registre un usuario de RM desde el POS.
+     */
+    protected static function heredaResponsable(): bool
+    {
+        return false;
     }
 
     private static function impedirSiEsCompartido(Model $model): void

@@ -23,6 +23,11 @@ class MovimientoInventario extends Model
 
     public const UPDATED_AT = null;
 
+    protected static function heredaResponsable(): bool
+    {
+        return true;
+    }
+
     protected $fillable = [
         'sku_id',
         'tipo',
