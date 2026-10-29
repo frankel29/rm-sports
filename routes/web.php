@@ -2,4 +2,5 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/admin');
+// Los vendedores entran directo a la pantalla de venta; los administradores, al panel.
+Route::get('/', fn () => redirect(auth()->user()?->esAdmin() ? '/admin' : '/vender'));

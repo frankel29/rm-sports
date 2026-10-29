@@ -3,6 +3,8 @@
 namespace App\Domain\Importacion;
 
 use App\Domain\Importacion\DTO\ImportacionResultado;
+use App\Domain\Importacion\HojaDePrecios\ImportarHojaDePreciosService;
+use App\Domain\Importacion\Support\CodigosDeLaPlantilla;
 use App\Domain\Importacion\Support\HojaImporter;
 use App\Domain\Importacion\Support\LectorExcel;
 use App\Models\User;
@@ -15,21 +17,20 @@ class ImportarPlantillaService
      * una hoja anterior (ver Instrucciones de la plantilla).
      */
     private const ORDEN_HOJAS = [
-        'Colegios',
-        'Prendas',
-        'Tallas',
         'Proveedores',
-        'Modelos',
-        'Conjuntos',
-        'Precios',
         'Materiales',
         'Consumo_por_prenda',
         'Costo_reventa',
         'Mano_de_obra',
         'Gastos_mensuales',
-        'Inventario_prendas',
         'Inventario_materiales',
     ];
+
+    /**
+     * Hojas de la plantilla técnica anterior que ahora carga la hoja de
+     * precios (con códigos generados por el sistema).
+     */
+    private const HOJAS_REEMPLAZADAS = ['Colegios', 'Prendas', 'Tallas', 'Modelos', 'Conjuntos', 'Precios', 'Inventario_prendas'];
 
     /**
      * @param  array<string, HojaImporter>  $importadores  nombre de hoja => importador
@@ -85,7 +86,20 @@ class ImportarPlantillaService
     private function ejecutarTodos(string $rutaArchivo, User $user): array
     {
         $spreadsheet = $this->lector->cargar($rutaArchivo);
+
+        // La hoja de precios de la familia (una hoja por colegio) tiene su propio importador.
+        if (ImportarHojaDePreciosService::reconoce($spreadsheet)) {
+            return app(ImportarHojaDePreciosService::class)->importar($spreadsheet, $user);
+        }
+
+        app(CodigosDeLaPlantilla::class)->reiniciar();
         $resultados = [];
+
+        foreach (self::HOJAS_REEMPLAZADAS as $hoja) {
+            if ($this->lector->extraerHoja($spreadsheet, $hoja) !== []) {
+                $resultados[$hoja] = new ImportacionResultado($hoja, 0, 1, [1 => 'Esta hoja ya no se usa: colegios, productos, precios y cantidades se cargan con la hoja de precios.']);
+            }
+        }
 
         foreach (self::ORDEN_HOJAS as $hoja) {
             $importador = $this->importadores[$hoja] ?? null;

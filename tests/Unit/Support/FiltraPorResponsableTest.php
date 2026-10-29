@@ -47,9 +47,7 @@ it('un administrador general ve todos los modelos de ambas líneas', function ()
 it('un usuario de línea solo ve los modelos de su propia línea', function () {
     $this->actingAs(usuarioDeLinea($this->rm));
 
-    $codigos = Modelo::query()->pluck('codigo')->all();
-
-    expect($codigos)->toBe(['MOD-RM']);
+    expect(Modelo::query()->pluck('id')->all())->toBe([$this->modeloRm->id]);
 });
 
 it('un usuario de línea no puede crear un registro en la línea contraria aunque lo envíe así', function () {
@@ -83,7 +81,7 @@ it('los SKUs se filtran por la línea del modelo, aunque no tengan columna respo
 
     $this->actingAs(usuarioDeLinea($this->rm));
 
-    expect(Sku::query()->pluck('codigo')->all())->toBe(['MOD-RM-U']);
+    expect(Sku::query()->pluck('modelo_id')->all())->toBe([$this->modeloRm->id]);
 });
 
 it('un usuario de línea ve los registros compartidos (sin línea) además de los suyos', function () {

@@ -21,6 +21,7 @@ use App\Domain\Ventas\Services\DemandaService;
 use App\Domain\Ventas\Services\VentaService;
 use App\Enums\RolUsuario;
 use App\Models\User;
+use App\Support\Centavos;
 use Illuminate\Support\Carbon;
 
 /**
@@ -240,4 +241,176 @@ it('registra demanda no atendida con o sin SKU existente', function () {
         ->and((float) $conSku->cantidad)->toBe(3.0)
         ->and($sinSku->sku_id)->toBeNull()
         ->and($sinSku->responsable_id)->toBe($this->rm->id);
+});
+
+describe('precio propio del conjunto', function () {
+    beforeEach(function () {
+        $this->precios = app(PrecioVentaService::class);
+        $desde = Carbon::parse('2026-01-01');
+
+        // Interior a $13,50 en 36 y $14 en 38; las medias de GL valen $1,20 dentro del conjunto.
+        $this->precios->registrar($this->interior, 13.50, true, $desde, $this->rm, talla: $this->t36);
+        $this->precios->registrar($this->interior, 14.00, true, $desde, $this->rm, talla: $this->t38);
+        $this->mediasEnInterior = $this->interior->componentes()->where('modelo_id', $this->medias->id)->first();
+        $this->precios->registrar($this->mediasEnInterior, 1.20, true, $desde, $this->rm);
+    });
+
+    it('cobra el precio del conjunto: GL recibe su precio dentro del conjunto y RM el resto', function () {
+        abrirCajaDePrueba($this);
+
+        $venta = $this->ventas->confirmar([['kit_id' => $this->interior->id, 'talla_id' => $this->t36->id]], $this->user);
+
+        expect($venta->total)->toBe('13.50')
+            ->and($this->ventas->totalesPorResponsable($venta))->toBe([
+                $this->rm->id => '12.30',
+                $this->gl->id => '1.20',
+            ]);
+    });
+
+    it('con descuento GL sigue recibiendo su parte fija', function () {
+        abrirCajaDePrueba($this);
+
+        $venta = $this->ventas->confirmar([['kit_id' => $this->interior->id, 'talla_id' => $this->t36->id, 'cantidad' => 2, 'descuento' => '1.00']], $this->user);
+
+        expect($venta->total)->toBe('26.00')
+            ->and($this->ventas->totalesPorResponsable($venta))->toBe([
+                $this->rm->id => '23.60',
+                $this->gl->id => '2.40',
+            ]);
+    });
+
+    it('la talla del conjunto es la de la línea dueña, aunque la pieza de la otra línea vaya en otra talla', function () {
+        abrirCajaDePrueba($this);
+
+        $venta = $this->ventas->confirmar([[
+            'kit_id' => $this->interior->id,
+            'talla_id' => $this->t38->id,
+            'tallas' => [$this->medias->id => $this->t36->id],
+        ]], $this->user);
+
+        expect($venta->total)->toBe('14.00')
+            ->and($this->inventario->stock(($this->sku)($this->medias, $this->t36)))->toBe(9.0);
+    });
+
+    it('sin precio en esa talla usa el precio general del conjunto, y sin ninguno la suma de las piezas', function () {
+        abrirCajaDePrueba($this);
+        $t40 = Talla::query()->create(['codigo' => '40', 'orden' => 40, 'tipo' => 'NUMERICA']);
+        foreach ([$this->camiseta, $this->medias] as $modelo) {
+            $sku = Sku::query()->create(['modelo_id' => $modelo->id, 'talla_id' => $t40->id, 'codigo' => "{$modelo->codigo}-40"]);
+            $this->precios->registrar($sku, $modelo->is($this->camiseta) ? 13.00 : 1.50, true, Carbon::parse('2026-01-01'), $this->rm);
+        }
+
+        // Sin precio para la 40 ni general: suma de los precios sueltos (13 + 1,50).
+        $sinPrecio = $this->ventas->confirmar([['kit_id' => $this->interior->id, 'talla_id' => $t40->id]], $this->user);
+        expect($sinPrecio->total)->toBe('14.50');
+
+        $this->precios->registrar($this->interior, 13.90, true, Carbon::parse('2026-02-01'), $this->rm);
+        $general = $this->ventas->confirmar([['kit_id' => $this->interior->id, 'talla_id' => $t40->id]], $this->user);
+        expect($general->total)->toBe('13.90');
+    });
+
+    it('un conjunto de una sola línea reparte su precio entre sus piezas según su precio suelto', function () {
+        abrirCajaDePrueba($this);
+        $exterior = Kit::query()->create(['codigo' => 'EXT', 'nombre' => 'Exterior', 'responsable_id' => $this->rm->id]);
+        $exterior->componentes()->create(['modelo_id' => $this->camiseta->id, 'cantidad' => 2]);
+        $this->precios->registrar($exterior, 20.00, true, Carbon::parse('2026-01-01'), $this->rm, talla: $this->t36);
+
+        $venta = $this->ventas->confirmar([['kit_id' => $exterior->id, 'talla_id' => $this->t36->id]], $this->user);
+        $componente = $venta->lineas->firstWhere('tipo', TipoLineaVenta::COMPONENTE);
+
+        expect($venta->total)->toBe('20.00')
+            ->and($componente->subtotal)->toBe('20.00')
+            ->and($componente->precio_unitario)->toBe('10.00')
+            ->and($this->inventario->stock(($this->sku)($this->camiseta, $this->t36)))->toBe(8.0);
+    });
+
+    it('rechaza la venta si el precio del conjunto no alcanza para la parte de la otra línea', function () {
+        abrirCajaDePrueba($this);
+        $this->precios->registrar($this->interior, 1.00, true, Carbon::parse('2026-03-01'), $this->rm, talla: $this->t36);
+
+        expect(fn () => $this->ventas->confirmar([['kit_id' => $this->interior->id, 'talla_id' => $this->t36->id]], $this->user))
+            ->toThrow(InvalidArgumentException::class, 'menor que lo que cobran');
+    });
+
+    it('el precio por talla de un conjunto no cierra la vigencia de las otras tallas', function () {
+        $this->precios->registrar($this->interior, 13.75, true, Carbon::parse('2026-06-01'), $this->rm, talla: $this->t36);
+
+        expect($this->precios->vigente($this->interior, Carbon::parse('2026-07-01'), $this->t36)->precio)->toBe('13.75')
+            ->and($this->precios->vigente($this->interior, Carbon::parse('2026-07-01'), $this->t38)->precio)->toBe('14.00')
+            ->and(fn () => $this->precios->registrar(($this->sku)($this->camiseta, $this->t36), 1, true, Carbon::parse('2026-08-01'), $this->rm, talla: $this->t36))
+            ->toThrow(InvalidArgumentException::class, 'Solo los conjuntos');
+    });
+});
+
+it('repartir nunca da a una parte más que su peso y no pierde centavos', function () {
+    expect(Centavos::repartir(2999, [1000, 1000, 1000]))->toBe([1000, 1000, 999])
+        ->and(array_sum(Centavos::repartir(100, [1, 1, 1])))->toBe(100)
+        ->and(Centavos::repartir(5, [0, 0]))->toBe([3, 2]);
+});
+
+it('el vendedor puede subir el precio de una pieza suelta', function () {
+    abrirCajaDePrueba($this);
+
+    $venta = $this->ventas->confirmar([['sku_id' => ($this->sku)($this->camiseta, $this->t36)->id, 'descuento' => '-0.50']], $this->user);
+
+    expect($venta->total)->toBe('12.00')
+        ->and($venta->total_descuento)->toBe('-0.50');
+});
+
+it('al subir el precio de un conjunto mixto el aumento es de la línea dueña y GL cobra igual su parte', function () {
+    abrirCajaDePrueba($this);
+
+    $venta = $this->ventas->confirmar([['kit_id' => $this->interior->id, 'talla_id' => $this->t36->id, 'descuento' => '-1.00']], $this->user);
+
+    expect($venta->total)->toBe('14.00')
+        ->and($this->ventas->totalesPorResponsable($venta))->toBe([
+            $this->rm->id => '12.50',
+            $this->gl->id => '1.50',
+        ]);
+});
+
+describe('pantalla de venta', function () {
+    it('cotiza igual que la venta registrada, sin tocar el inventario', function () {
+        abrirCajaDePrueba($this);
+        $items = [
+            ['kit_id' => $this->interior->id, 'talla_id' => $this->t36->id, 'descuento' => '1.00'],
+            ['sku_id' => ($this->sku)($this->camiseta, $this->t38)->id, 'descuento' => '-0.50'],
+        ];
+
+        $cotizacion = $this->ventas->cotizar($items);
+
+        expect($cotizacion['total'])->toBe('25.00')
+            ->and($cotizacion['items'][0]['total'])->toBe('12.00')
+            ->and($cotizacion['items'][1]['total'])->toBe('13.00')
+            ->and($cotizacion['por_responsable'])->toBe([$this->rm->id => '23.50', $this->gl->id => '1.50'])
+            ->and($this->inventario->stock(($this->sku)($this->camiseta, $this->t36)))->toBe(10.0);
+
+        $venta = $this->ventas->confirmar($items, $this->user);
+
+        expect($venta->total)->toBe($cotizacion['total'])
+            ->and($this->ventas->totalesPorResponsable($venta))->toEqual($cotizacion['por_responsable']);
+    });
+
+    it('la caja se abre sola con la primera venta del día', function () {
+        $caja = $this->cajas->asegurarDeHoy($this->user);
+
+        expect($caja->estaAbierta())->toBeTrue()
+            ->and($caja->fecha->isToday())->toBeTrue()
+            ->and($this->cajas->asegurarDeHoy($this->user)->id)->toBe($caja->id);
+    });
+
+    it('cierra sola la caja que quedó abierta de otro día, sin diferencias', function () {
+        $ayer = $this->cajas->abrir($this->user, [$this->rm->id => '5.00'], Carbon::yesterday());
+        Venta::query()->create([
+            'caja_id' => $ayer->id, 'fecha_hecho' => Carbon::yesterday(), 'user_id' => $this->user->id,
+            'canal' => 'LOCAL', 'estado' => EstadoVenta::CONFIRMADA, 'total_lista' => 0, 'total_descuento' => 0, 'total' => 0,
+        ]);
+
+        $hoy = $this->cajas->asegurarDeHoy($this->user);
+        $ayer->refresh();
+
+        expect($hoy->id)->not->toBe($ayer->id)
+            ->and($ayer->estaAbierta())->toBeFalse()
+            ->and($ayer->lineas->firstWhere('responsable_id', $this->rm->id)->diferencia)->toBe('0.00');
+    });
 });

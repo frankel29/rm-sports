@@ -3,10 +3,14 @@
 namespace App\Domain\Catalogo\Services;
 
 use App\Domain\Catalogo\Models\Kit;
+use App\Domain\Catalogo\Models\KitComponente;
 use App\Domain\Catalogo\Models\PrecioVenta;
 use App\Domain\Catalogo\Models\Responsable;
 use App\Domain\Catalogo\Models\Sku;
+use App\Domain\Catalogo\Models\Talla;
+use App\Support\Centavos;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
@@ -16,45 +20,62 @@ class PrecioVentaService
         private readonly ConfiguracionIvaService $configuracionIvaService,
     ) {}
 
-    public function vigente(Sku|Kit $vendible, ?CarbonInterface $fecha = null): ?PrecioVenta
+    /**
+     * Precio vigente a $fecha. Para un conjunto, $talla busca primero el
+     * precio de esa talla y si no hay, el precio general (sin talla).
+     */
+    public function vigente(Sku|Kit|KitComponente $vendible, ?CarbonInterface $fecha = null, ?Talla $talla = null): ?PrecioVenta
     {
         $fecha ??= Carbon::now();
 
-        return $vendible->preciosVenta()
-            ->whereDate('vigente_desde', '<=', $fecha)
-            ->where(function ($query) use ($fecha) {
-                $query->whereNull('vigente_hasta')->orWhereDate('vigente_hasta', '>=', $fecha);
-            })
-            ->orderByDesc('vigente_desde')
-            ->first();
+        if ($talla) {
+            $porTalla = $this->vigenteExacto($vendible, $fecha, $talla);
+
+            if ($porTalla) {
+                return $porTalla;
+            }
+        }
+
+        return $this->vigenteExacto($vendible, $fecha, null);
     }
 
     /**
      * Registra un nuevo precio vigente desde $vigenteDesde, cerrando la
-     * vigencia del precio anterior del mismo SKU o kit (nunca se sobrescribe).
+     * vigencia del precio anterior del mismo SKU, conjunto (y talla) o pieza
+     * de conjunto (nunca se sobrescribe).
      */
     public function registrar(
-        Sku|Kit $vendible,
+        Sku|Kit|KitComponente $vendible,
         float $precio,
         bool $incluyeIva,
         CarbonInterface $vigenteDesde,
         Responsable $responsable,
         string $origen = 'CAPTURA',
         ?string $notas = null,
+        ?Talla $talla = null,
     ): PrecioVenta {
-        if ($vendible->preciosVenta()->whereDate('vigente_desde', '>=', $vigenteDesde)->exists()) {
+        if ($talla && ! $vendible instanceof Kit) {
+            throw new InvalidArgumentException('Solo los conjuntos llevan precio por talla: el SKU ya es una talla.');
+        }
+
+        $etiqueta = $vendible instanceof KitComponente
+            ? "La pieza {$vendible->modelo->codigo} del conjunto"
+            : $vendible->codigo.($talla ? " talla {$talla->codigo}" : '');
+
+        if ($this->deTalla($vendible->preciosVenta(), $talla)->whereDate('vigente_desde', '>=', $vigenteDesde)->exists()) {
             throw new InvalidArgumentException(
-                "{$vendible->codigo} ya tiene un precio desde {$vigenteDesde->format('d/m/Y')} o una fecha posterior; usa una fecha más reciente."
+                "{$etiqueta} ya tiene un precio desde {$vigenteDesde->format('d/m/Y')} o una fecha posterior; usa una fecha más reciente."
             );
         }
 
-        $anterior = $this->vigente($vendible, $vigenteDesde);
+        $anterior = $this->vigenteExacto($vendible, $vigenteDesde, $talla);
 
         if ($anterior && $anterior->vigente_hasta === null) {
             $anterior->update(['vigente_hasta' => $vigenteDesde->copy()->subDay()]);
         }
 
         return $vendible->preciosVenta()->create([
+            'talla_id' => $talla?->id,
             'precio' => $precio,
             'incluye_iva' => $incluyeIva,
             'vigente_desde' => $vigenteDesde,
@@ -62,6 +83,60 @@ class PrecioVentaService
             'origen' => $origen,
             'notas' => $notas,
         ]);
+    }
+
+    /**
+     * Precio vigente con IVA, en centavos; null si no tiene precio.
+     */
+    public function centavos(Sku|Kit|KitComponente $vendible, ?Talla $talla = null): ?int
+    {
+        $precio = $this->vigente($vendible, talla: $talla);
+
+        return $precio ? Centavos::desde($this->calcularConIva($precio)) : null;
+    }
+
+    /**
+     * Precio vigente con IVA de varias tallas en una sola consulta
+     * (sku_id => centavos). Las que no tienen precio no aparecen.
+     *
+     * @param  iterable<int, int>  $skuIds
+     * @return array<int, int>
+     */
+    public function centavosPorSku(iterable $skuIds, ?CarbonInterface $fecha = null): array
+    {
+        $fecha ??= Carbon::now();
+
+        return PrecioVenta::query()
+            ->where('vendible_type', (new Sku)->getMorphClass())
+            ->whereIn('vendible_id', collect($skuIds)->all())
+            ->whereNull('talla_id')
+            ->whereDate('vigente_desde', '<=', $fecha)
+            ->where(fn ($query) => $query->whereNull('vigente_hasta')->orWhereDate('vigente_hasta', '>=', $fecha))
+            ->orderBy('vigente_desde')
+            ->get()
+            ->keyBy('vendible_id') // el más reciente queda último y gana
+            ->map(fn (PrecioVenta $precio) => Centavos::desde($this->calcularConIva($precio, $fecha)))
+            ->all();
+    }
+
+    /**
+     * Precios vigentes de un conjunto con IVA, en centavos, por talla
+     * (talla_id => centavos; la clave 0 es el precio para todas las tallas).
+     *
+     * @return array<int, int>
+     */
+    public function centavosDeConjunto(Kit $kit, ?CarbonInterface $fecha = null): array
+    {
+        $fecha ??= Carbon::now();
+
+        return $kit->preciosVenta()
+            ->whereDate('vigente_desde', '<=', $fecha)
+            ->where(fn ($query) => $query->whereNull('vigente_hasta')->orWhereDate('vigente_hasta', '>=', $fecha))
+            ->orderBy('vigente_desde')
+            ->get()
+            ->keyBy(fn (PrecioVenta $precio) => (int) $precio->talla_id)
+            ->map(fn (PrecioVenta $precio) => Centavos::desde($this->calcularConIva($precio, $fecha)))
+            ->all();
     }
 
     public function calcularConIva(PrecioVenta $precio, ?CarbonInterface $fecha = null): float
@@ -74,5 +149,23 @@ class PrecioVentaService
         $porcentaje = $iva ? (float) $iva->porcentaje : 0.0;
 
         return round((float) $precio->precio * (1 + $porcentaje / 100), 2);
+    }
+
+    private function vigenteExacto(Sku|Kit|KitComponente $vendible, CarbonInterface $fecha, ?Talla $talla): ?PrecioVenta
+    {
+        return $this->deTalla($vendible->preciosVenta(), $talla)
+            ->whereDate('vigente_desde', '<=', $fecha)
+            ->where(function ($query) use ($fecha) {
+                $query->whereNull('vigente_hasta')->orWhereDate('vigente_hasta', '>=', $fecha);
+            })
+            ->orderByDesc('vigente_desde')
+            ->first();
+    }
+
+    private function deTalla(MorphMany $precios, ?Talla $talla): MorphMany
+    {
+        return $talla
+            ? $precios->where('talla_id', $talla->id)
+            : $precios->whereNull('talla_id');
     }
 }

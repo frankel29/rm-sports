@@ -21,7 +21,7 @@ class BomLineasRelationManager extends RelationManager
 {
     protected static string $relationship = 'bomLineas';
 
-    protected static ?string $title = 'BOM (consumo de materiales)';
+    protected static ?string $title = 'Materiales que usa';
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {

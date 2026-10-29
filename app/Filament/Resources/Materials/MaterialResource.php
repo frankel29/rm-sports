@@ -24,7 +24,7 @@ class MaterialResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nombre';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Materiales';
+    protected static UnitEnum|string|null $navigationGroup = 'Costos';
 
     protected static ?string $modelLabel = 'material';
 

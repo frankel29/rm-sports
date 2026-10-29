@@ -10,8 +10,11 @@ y deportivos, y además revende algunos productos comprados a proveedores.
 Operaban sin inventario digital. Las prendas (chompa, pantalón, camiseta
 exterior/interior, etc.) se fabrican en lotes consumiendo materia prima; cada
 prenda puede usar materiales distintos (gabardina, calentador, jersey, piqué,
-polar, etc.). Algunas prendas se venden como conjunto (ej. "exterior" = chompa +
-pantalón) y también sueltas. La venta es mayoritariamente presencial y por
+polar, etc.). El exterior (chompa + pantalón) se guarda en una funda por talla y
+casi siempre se vende completo; el interior (camiseta + pantaloneta + medias) se
+vende junto o por partes. La descripción del negocio en palabras de la familia
+está en docs/entendimiento-del-negocio.md: manda sobre este archivo cuando
+describen lo mismo. La venta es mayoritariamente presencial y por
 pedidos directos (local, WhatsApp, colegios); la web es solo vitrina. La demanda
 es fuertemente estacional (inicio de clases). Moneda: USD.
 
@@ -43,11 +46,16 @@ Portal, Sugerencias (fase posterior).
      proveedor con costo de compra.
    - Una prenda comprada y luego personalizada (ej. camiseta lisa + bordado) es
      FABRICADO cuyo BOM incluye la prenda base como material.
-3. Stock solo de piezas (SKUs). Los conjuntos son kits virtuales: definidos por
-   modelos componentes; la talla de cada componente se elige al vender (puede
-   ser chompa 12 + pantalón 14). Disponibilidad del kit = mínimo de sus
-   componentes. Vender un kit genera una salida por cada pieza. Nunca se guarda
-   stock de kits.
+3. Producto = lo que se guarda junto en una funda o vitrina, por talla. El
+   exterior y el terno caqui son UN producto (un modelo con su SKU por talla y
+   stock propio), aunque la funda traiga varias piezas. Vender una sola parte
+   es excepcional: "desarma" el producto y la parte que sobra queda como pieza
+   suelta con stock propio (métrica de piezas sin su par). Conjunto (kit) =
+   productos con funda propia que se venden juntos o sueltos (interior, terno
+   jean): es virtual, sin stock propio; disponibilidad = mínimo de sus
+   componentes y venderlo genera una salida por cada producto. Tiene precio
+   propio por talla; la pieza de la otra línea cobra su precio fijo dentro del
+   conjunto y la línea dueña absorbe descuentos y aumentos.
 4. Materiales con catálogo propio: tipo (tela, insumo, prenda_base, etc.),
    unidad (m, unidad, kg, rollo), atributos (composición, color, ancho).
 5. BOM por modelo, con consumo estándar opcionalmente por talla (línea con
@@ -83,10 +91,24 @@ Portal, Sugerencias (fase posterior).
     responsables), no como enum fijo, porque la administración del negocio
     puede cambiar. Debe poder filtrarse y reportarse por responsable.
     El negocio vende solo en Latacunga: no hay campo ciudad.
-15. Los datos iniciales llegan en la plantilla Excel "plantilla_datos_iniciales"
-    (una hoja por entidad, fila 1 = nombres de columna, filas con códigos que
-    empiezan con "EJ" son ejemplos y se ignoran). Los importadores deben
-    aceptar ese formato tal cual.
+15. Los datos iniciales llegan en la "hoja de precios" que llena la familia
+    (docs/plantilla_hoja_de_precios.xlsx): una hoja por colegio con la forma de
+    su hoja de precios (línea, producto, talla, precio, cantidad) y una hoja de
+    conjuntos. La plantilla técnica anterior (una hoja por entidad) solo
+    carga proveedores, materiales, costos y gastos.
+16. Todo lo que ve o llena la familia usa sus palabras (Exterior Hermano
+    Miguel, talla 34), nunca "prenda", "modelo", "SKU" ni códigos crípticos.
+    En pantalla: colegio, producto, talla y conjunto.
+17. Códigos: nadie los escribe; los arma el modelo al crearse
+    (App\Support\Codigo + trait GeneraCodigo) de lo general a lo particular,
+    en mayúsculas, sin tildes, "-" entre niveles y "_" entre palabras:
+    colegio UE+iniciales (UEHM), prenda CHOMPA / SACO_LANA, producto
+    UEHM-CHOMPA[-COLOR][-GENERO], talla UEHM-CHOMPA-34 (4-6 → 4_6), conjunto
+    UEHM-INTERIOR, material TELA-GABARDINA-AZUL, proveedor TEXTILES_PAZ.
+    Nunca llevan la línea (RM/GL) ni nada que pueda cambiar; no se repiten
+    (UEHM2). Datos antiguos: `php artisan codigos:ordenar`.
+18. Lo que ya se usó (ventas, inventario, conjuntos) no se borra: se
+    desactiva (trait SeBorraSoloSinUso).
 
 ## Costeo
 Costo unitario fabricado = materiales (BOM × precio vigente) + merma +

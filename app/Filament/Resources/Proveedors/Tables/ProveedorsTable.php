@@ -29,7 +29,7 @@ class ProveedorsTable
                     ->label('Qué provee')
                     ->limit(40),
                 TextColumn::make('responsable.codigo')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->badge(),
                 IconColumn::make('activo')
                     ->label('Activo')
@@ -37,7 +37,7 @@ class ProveedorsTable
             ])
             ->filters([
                 SelectFilter::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->options(fn () => Responsable::query()->pluck('codigo', 'id')),
             ])
             ->recordActions([

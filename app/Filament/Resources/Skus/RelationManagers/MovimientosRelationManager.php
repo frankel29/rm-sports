@@ -11,7 +11,7 @@ class MovimientosRelationManager extends RelationManager
 {
     protected static string $relationship = 'movimientos';
 
-    protected static ?string $title = 'Kardex';
+    protected static ?string $title = 'Entradas y salidas';
 
     public function form(Schema $schema): Schema
     {

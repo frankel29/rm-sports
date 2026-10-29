@@ -22,25 +22,44 @@ final class Centavos
     }
 
     /**
-     * Reparte $monto proporcionalmente a $pesos; el residuo de redondeo va al
-     * peso más grande. Las claves de $pesos se conservan.
+     * Reparte $monto proporcionalmente a $pesos (método del mayor resto): los
+     * centavos sueltos van, de a uno, a las partes con mayor fracción. Si
+     * $monto no supera la suma de pesos, ninguna parte supera su peso. Si
+     * todos los pesos son cero se reparte en partes iguales. Las claves de
+     * $pesos se conservan.
      *
      * @param  array<array-key, int>  $pesos
      * @return array<array-key, int>
      */
     public static function repartir(int $monto, array $pesos): array
     {
-        $totalPesos = array_sum($pesos);
-
-        if ($totalPesos <= 0) {
-            return array_map(fn () => 0, $pesos);
+        if ($pesos === []) {
+            return [];
         }
 
-        $partes = array_map(fn (int $peso) => intdiv($monto * $peso, $totalPesos), $pesos);
-        $residuo = $monto - array_sum($partes);
+        if (array_sum($pesos) <= 0) {
+            $pesos = array_map(fn () => 1, $pesos);
+        }
 
-        if ($residuo !== 0) {
-            $partes[array_search(max($pesos), $pesos, true)] += $residuo;
+        $totalPesos = array_sum($pesos);
+        $partes = [];
+        $restos = [];
+
+        foreach ($pesos as $clave => $peso) {
+            $partes[$clave] = intdiv($monto * $peso, $totalPesos);
+            $restos[$clave] = ($monto * $peso) % $totalPesos;
+        }
+
+        $residuo = $monto - array_sum($partes);
+        arsort($restos);
+
+        foreach (array_keys($restos) as $clave) {
+            if ($residuo <= 0) {
+                break;
+            }
+
+            $partes[$clave]++;
+            $residuo--;
         }
 
         return $partes;

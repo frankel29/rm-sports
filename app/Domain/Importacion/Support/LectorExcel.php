@@ -30,6 +30,11 @@ class LectorExcel
      * columna de la fila 1. Ignora filas totalmente vacías y filas de
      * ejemplo (donde la primera columna empieza con "EJ").
      *
+     * Las celdas con fórmula se leen como vacías sin calcularlas: en la
+     * plantilla solo son columnas automáticas de ayuda (revisión, unidad) y
+     * calcularlas (MATCH sobre columnas completas) tomaba decenas de minutos
+     * con unos cientos de filas.
+     *
      * @return array<int, array<string, mixed>> número de fila real del Excel => fila
      */
     public function extraerHoja(Spreadsheet $spreadsheet, string $nombreHoja): array
@@ -39,7 +44,7 @@ class LectorExcel
         }
 
         $hoja = $spreadsheet->getSheetByName($nombreHoja);
-        $filas = $hoja->toArray(null, true, true, true);
+        $filas = $hoja->toArray(null, false, true, true);
 
         $encabezados = $filas[1] ?? [];
         unset($filas[1]);
@@ -54,7 +59,8 @@ class LectorExcel
                     continue;
                 }
 
-                $registro[$nombreColumna] = $fila[$columna] ?? null;
+                $valor = $fila[$columna] ?? null;
+                $registro[$nombreColumna] = is_string($valor) && str_starts_with($valor, '=') ? null : $valor;
             }
 
             if ($this->filaVacia($registro) || $this->esFilaDeEjemplo($registro)) {

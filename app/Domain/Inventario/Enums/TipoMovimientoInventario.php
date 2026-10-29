@@ -14,18 +14,22 @@ enum TipoMovimientoInventario: string implements HasLabel
     case CAMBIO_TALLA = 'CAMBIO_TALLA';
     case AJUSTE = 'AJUSTE';
     case REVERSO = 'REVERSO';
+    case DESARME = 'DESARME';
+    case ARMADO = 'ARMADO';
 
     public function getLabel(): string
     {
         return match ($this) {
             self::INVENTARIO_INICIAL => 'Inventario inicial',
-            self::PRODUCCION => 'Producción',
+            self::PRODUCCION => 'Confección',
             self::COMPRA => 'Compra',
             self::VENTA => 'Venta',
             self::DEVOLUCION => 'Devolución',
             self::CAMBIO_TALLA => 'Cambio de talla',
             self::AJUSTE => 'Ajuste',
-            self::REVERSO => 'Reverso',
+            self::REVERSO => 'Anulación',
+            self::DESARME => 'Se vendió una parte',
+            self::ARMADO => 'Armado',
         };
     }
 }

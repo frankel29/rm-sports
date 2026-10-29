@@ -24,13 +24,13 @@ class GastoMensualsTable
                     ->money('USD')
                     ->placeholder('Sin definir'),
                 TextColumn::make('responsable.codigo')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->badge()
                     ->placeholder('Compartido'),
             ])
             ->filters([
                 SelectFilter::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->options(fn () => Responsable::query()->pluck('codigo', 'id')),
             ])
             ->recordActions([

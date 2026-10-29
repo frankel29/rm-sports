@@ -28,8 +28,6 @@ class MaterialesImporter extends HojaImporter
 
     protected function importarFila(array $fila, User $user): void
     {
-        $codigo = $this->textoObligatorio($fila['codigo_material'] ?? null, 'codigo_material');
-
         $tipo = TipoMaterial::tryFrom($this->textoObligatorio($fila['tipo'] ?? null, 'tipo'));
         if (! $tipo) {
             throw new InvalidArgumentException("tipo inválido: \"{$fila['tipo']}\".");
@@ -46,18 +44,25 @@ class MaterialesImporter extends HojaImporter
             throw new InvalidArgumentException("responsable \"{$codigoResponsable}\" no existe.");
         }
 
+        $nombre = $this->textoObligatorio($fila['nombre'] ?? null, 'nombre');
+        $color = $this->texto($fila['color'] ?? null);
+
         $material = Material::query()->updateOrCreate(
-            ['codigo' => $codigo],
+            ['codigo' => Material::codigoEstandar($tipo->value, $nombre, $color)],
             [
-                'nombre' => $this->textoObligatorio($fila['nombre'] ?? null, 'nombre'),
+                'nombre' => $nombre,
                 'tipo' => $tipo,
                 'unidad' => $unidad,
                 'composicion' => $this->texto($fila['composicion'] ?? null),
-                'color' => $this->texto($fila['color'] ?? null),
+                'color' => $color,
                 'ancho_m' => $this->numero($fila['ancho_m'] ?? null),
                 'responsable_id' => $responsable->id,
             ],
         );
+
+        if ($escrito = $this->texto($fila['codigo_material'] ?? null)) {
+            $this->codigos()->recordar('material', $escrito, $material->codigo);
+        }
 
         $precioUnitario = $this->numero($fila['precio_unitario'] ?? null);
         $fechaPrecio = $this->texto($fila['fecha_precio'] ?? null);
@@ -69,7 +74,7 @@ class MaterialesImporter extends HojaImporter
         $proveedor = null;
         $codigoProveedor = $this->texto($fila['codigo_proveedor'] ?? null);
         if ($codigoProveedor) {
-            $proveedor = Proveedor::query()->where('codigo', $codigoProveedor)->first();
+            $proveedor = Proveedor::query()->where('codigo', $this->codigos()->real('proveedor', $codigoProveedor))->first();
             if (! $proveedor) {
                 throw new InvalidArgumentException("codigo_proveedor \"{$codigoProveedor}\" no existe.");
             }

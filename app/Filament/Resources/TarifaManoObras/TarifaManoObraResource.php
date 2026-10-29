@@ -21,11 +21,13 @@ class TarifaManoObraResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static UnitEnum|string|null $navigationGroup = 'Materiales';
+    protected static UnitEnum|string|null $navigationGroup = 'Costos';
 
     protected static ?string $modelLabel = 'tarifa de mano de obra';
 
     protected static ?string $pluralModelLabel = 'tarifas de mano de obra';
+
+    protected static ?string $navigationLabel = 'Tarifas de mano de obra';
 
     public static function form(Schema $schema): Schema
     {

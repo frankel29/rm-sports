@@ -8,6 +8,7 @@ use App\Filament\Resources\Modelos\Pages\EditModelo;
 use App\Filament\Resources\Modelos\Pages\ListModelos;
 use App\Filament\Resources\Modelos\RelationManagers\BomLineasRelationManager;
 use App\Filament\Resources\Modelos\RelationManagers\CostosCompraRelationManager;
+use App\Filament\Resources\Modelos\RelationManagers\PartesRelationManager;
 use App\Filament\Resources\Modelos\RelationManagers\SkusRelationManager;
 use App\Filament\Resources\Modelos\Schemas\ModeloForm;
 use App\Filament\Resources\Modelos\Tables\ModelosTable;
@@ -16,6 +17,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class ModeloResource extends Resource
@@ -26,11 +29,25 @@ class ModeloResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'codigo';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Catálogo';
+    protected static UnitEnum|string|null $navigationGroup = null;
 
-    protected static ?string $modelLabel = 'modelo';
+    protected static ?int $navigationSort = 1;
 
-    protected static ?string $pluralModelLabel = 'modelos';
+    protected static ?string $slug = 'productos';
+
+    protected static ?string $modelLabel = 'producto';
+
+    protected static ?string $pluralModelLabel = 'productos';
+
+    /**
+     * "Exterior Unidad Educativa Hermano Miguel" en vez del código.
+     */
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        return $record instanceof Modelo
+            ? "{$record->prenda?->nombre} {$record->colegio?->nombre}"
+            : parent::getRecordTitle($record);
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -46,6 +63,7 @@ class ModeloResource extends Resource
     {
         return [
             SkusRelationManager::class,
+            PartesRelationManager::class,
             BomLineasRelationManager::class,
             CostosCompraRelationManager::class,
         ];

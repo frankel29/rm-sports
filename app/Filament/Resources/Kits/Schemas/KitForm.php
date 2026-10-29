@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Kits\Schemas;
 
+use App\Filament\Forms\CampoCodigo;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -15,14 +16,18 @@ class KitForm
     {
         return $schema
             ->components([
-                TextInput::make('codigo')
-                    ->label('Código')
+                CampoCodigo::make(),
+                Select::make('colegio_id')
+                    ->label('Colegio')
+                    ->relationship('colegio', 'nombre')
+                    ->searchable()
+                    ->preload()
                     ->required(),
                 TextInput::make('nombre')
                     ->label('Nombre')
                     ->required(),
                 Select::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->relationship('responsable', 'codigo')
                     ->required(),
                 Toggle::make('activo')
@@ -33,8 +38,9 @@ class KitForm
                     ->relationship()
                     ->schema([
                         Select::make('modelo_id')
-                            ->label('Modelo')
-                            ->relationship('modelo', 'codigo')
+                            ->label('Producto')
+                            ->relationship('modelo', 'codigo', fn ($query) => $query->with(['prenda', 'colegio']))
+                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->prenda->nombre} · {$record->colegio->nombre}")
                             ->searchable()
                             ->preload()
                             ->distinct()

@@ -28,10 +28,8 @@ class SkuGeneratorService
             ->orderBy('orden')
             ->get();
 
-        return $tallas->map(fn (Talla $talla) => Sku::query()->firstOrCreate(
-            ['modelo_id' => $modelo->id, 'talla_id' => $talla->id],
-            ['codigo' => $this->generarCodigo($modelo, $talla)],
-        ));
+        // El código de cada talla lo arma Sku (UEHM-CHOMPA-34).
+        return $tallas->map(fn (Talla $talla) => Sku::query()->firstOrCreate(['modelo_id' => $modelo->id, 'talla_id' => $talla->id]));
     }
 
     /**
@@ -51,10 +49,5 @@ class SkuGeneratorService
         return $this->generarParaModelo($modelo, $desde, $hasta)
             ->filter(fn (Sku $sku) => $sku->wasRecentlyCreated)
             ->count();
-    }
-
-    public function generarCodigo(Modelo $modelo, Talla $talla): string
-    {
-        return sprintf('%s-%s', $modelo->codigo, $talla->codigo);
     }
 }

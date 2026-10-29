@@ -2,29 +2,52 @@
 
 namespace App\Domain\Catalogo\Models;
 
+use App\Support\Codigo;
 use App\Support\Concerns\FiltraPorResponsable;
+use App\Support\Concerns\GeneraCodigo;
+use App\Support\Concerns\SeBorraSoloSinUso;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\DB;
 
 class Kit extends Model
 {
     use FiltraPorResponsable;
+    use GeneraCodigo;
+    use SeBorraSoloSinUso;
 
     protected $fillable = [
-        'codigo',
+        'colegio_id',
         'nombre',
         'responsable_id',
         'activo',
         'notas',
     ];
 
+    /**
+     * COLEGIO-NOMBRE (UEHM-INTERIOR). El nombre puede traer el del colegio
+     * ("Interior Unidad Educativa Hermano Miguel"): no se repite en el código.
+     */
+    public function codigoBase(): string
+    {
+        $colegio = Colegio::query()->find($this->colegio_id);
+        $nombre = $colegio ? str_ireplace($colegio->nombre, '', (string) $this->nombre) : $this->nombre;
+
+        return Codigo::unir($colegio?->codigo, Codigo::segmento($nombre));
+    }
+
     protected function casts(): array
     {
         return [
             'activo' => 'boolean',
         ];
+    }
+
+    public function colegio(): BelongsTo
+    {
+        return $this->belongsTo(Colegio::class);
     }
 
     public function responsable(): BelongsTo
@@ -40,5 +63,18 @@ class Kit extends Model
     public function preciosVenta(): MorphMany
     {
         return $this->morphMany(PrecioVenta::class, 'vendible');
+    }
+
+    public function motivoParaNoBorrar(): ?string
+    {
+        return DB::table('venta_lineas')->where('kit_id', $this->id)->exists()
+            ? 'Este conjunto ya se vendió: desactívalo en vez de borrarlo.'
+            : null;
+    }
+
+    protected function borrarDependientes(): void
+    {
+        $this->componentes->each(fn (KitComponente $componente) => $componente->preciosVenta()->withoutGlobalScopes()->delete());
+        $this->preciosVenta()->withoutGlobalScopes()->delete();
     }
 }

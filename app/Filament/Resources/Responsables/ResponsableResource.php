@@ -25,9 +25,9 @@ class ResponsableResource extends Resource
 
     protected static UnitEnum|string|null $navigationGroup = 'Configuración';
 
-    protected static ?string $modelLabel = 'responsable';
+    protected static ?string $modelLabel = 'línea';
 
-    protected static ?string $pluralModelLabel = 'responsables';
+    protected static ?string $pluralModelLabel = 'líneas (RM / GL)';
 
     public static function canAccess(): bool
     {

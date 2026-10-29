@@ -1,8 +1,6 @@
 <?php
 
 use App\Domain\Catalogo\Models\Colegio;
-use App\Domain\Catalogo\Models\Kit;
-use App\Domain\Catalogo\Models\KitComponente;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;
 use App\Domain\Catalogo\Models\Responsable;
@@ -85,52 +83,6 @@ it('no permite reversar un reverso', function () {
         ->toThrow(InvalidArgumentException::class);
 });
 
-it('la venta de un kit genera una salida por cada componente con tallas mixtas', function () {
-    $skuChompa = crearSkuDePrueba('CHOMPA');
-    $skuPantalon = crearSkuDePrueba('PANTALON');
-
-    $this->inventario->registrar($skuChompa, TipoMovimientoInventario::INVENTARIO_INICIAL, 5, now(), $this->user);
-    $this->inventario->registrar($skuPantalon, TipoMovimientoInventario::INVENTARIO_INICIAL, 5, now(), $this->user);
-
-    $kit = Kit::query()->create([
-        'codigo' => 'KIT-EXTERIOR',
-        'nombre' => 'Exterior',
-        'responsable_id' => Responsable::query()->where('codigo', 'RM')->value('id'),
-    ]);
-    KitComponente::query()->create(['kit_id' => $kit->id, 'modelo_id' => $skuChompa->modelo_id, 'cantidad' => 1]);
-    KitComponente::query()->create(['kit_id' => $kit->id, 'modelo_id' => $skuPantalon->modelo_id, 'cantidad' => 1]);
-
-    // Talla mixta: chompa en una talla, pantalón en otra (SKUs distintos, mismo kit).
-    $tallaOtra = Talla::query()->create(['codigo' => 'U2', 'orden' => 2, 'tipo' => 'LETRA']);
-    $skuPantalonOtraTalla = Sku::query()->create([
-        'modelo_id' => $skuPantalon->modelo_id,
-        'talla_id' => $tallaOtra->id,
-        'codigo' => 'PANTALON-U2',
-    ]);
-    $this->inventario->registrar($skuPantalonOtraTalla, TipoMovimientoInventario::INVENTARIO_INICIAL, 3, now(), $this->user);
-
-    $movimientos = $this->inventario->registrarSalidaKit(
-        kit: $kit,
-        tallaPorComponente: [
-            $skuChompa->modelo_id => $skuChompa->talla_id,
-            $skuPantalon->modelo_id => $tallaOtra->id,
-        ],
-        tipo: TipoMovimientoInventario::VENTA,
-        fechaHecho: now(),
-        user: $this->user,
-        referencia: $kit,
-    );
-
-    expect($movimientos)->toHaveCount(2)
-        ->and($this->inventario->stock($skuChompa))->toBe(4.0)
-        ->and($this->inventario->stock($skuPantalonOtraTalla))->toBe(2.0)
-        ->and($this->inventario->stock($skuPantalon))->toBe(5.0); // talla original intacta
-
-    // Ambas salidas comparten la misma referencia (el mismo kit vendido).
-    expect($movimientos->pluck('referencia_id')->unique()->all())->toBe([$kit->id])
-        ->and($movimientos->pluck('referencia_type')->unique()->first())->toBe($kit->getMorphClass());
-});
-
 it('calcula el stock a una fecha determinada, ignorando movimientos posteriores', function () {
     $sku = crearSkuDePrueba();
 
@@ -183,4 +135,53 @@ it('los movimientos son inmutables también a nivel de base de datos (trigger)',
 
     expect(fn () => MovimientoInventario::query()->where('id', $movimiento->id)->update(['cantidad' => 99]))
         ->toThrow(Exception::class);
+});
+
+it('acepta un inventario inicial por ubicación del mismo SKU, pero no dos en la misma', function () {
+    $sku = crearSkuDePrueba();
+    $servicio = app(InventarioService::class);
+    $user = User::factory()->create();
+
+    $servicio->registrar($sku, TipoMovimientoInventario::INVENTARIO_INICIAL, 5, now(), $user, ubicacion: 'LOCAL');
+    $servicio->registrar($sku, TipoMovimientoInventario::INVENTARIO_INICIAL, 7, now(), $user, ubicacion: 'BODEGA');
+
+    expect($servicio->stock($sku))->toBe(12.0)
+        ->and(fn () => $servicio->registrar($sku, TipoMovimientoInventario::INVENTARIO_INICIAL, 1, now(), $user, ubicacion: 'LOCAL'))
+        ->toThrow(InvalidArgumentException::class, 'en LOCAL');
+});
+
+describe('conteo y mercadería que llega', function () {
+    it('el primer conteo queda como inventario inicial; los siguientes, como ajuste por la diferencia', function () {
+        $sku = crearSkuDePrueba();
+        $servicio = app(InventarioService::class);
+        $user = User::factory()->create();
+
+        $inicial = $servicio->registrarConteo($sku, 10, $user);
+        $servicio->registrar($sku, TipoMovimientoInventario::VENTA, -3, now(), $user);
+        $ajuste = $servicio->registrarConteo($sku, 6, $user);
+
+        expect($inicial->tipo)->toBe(TipoMovimientoInventario::INVENTARIO_INICIAL)
+            ->and($ajuste->tipo)->toBe(TipoMovimientoInventario::AJUSTE)
+            ->and((float) $ajuste->cantidad)->toBe(-1.0)
+            ->and($servicio->stock($sku))->toBe(6.0)
+            ->and($servicio->registrarConteo($sku, 6, $user))->toBeNull();
+    });
+
+    it('no acepta conteos negativos ni con decimales', function (float $contado) {
+        expect(fn () => app(InventarioService::class)->registrarConteo(crearSkuDePrueba(), $contado, User::factory()->create()))
+            ->toThrow(InvalidArgumentException::class);
+    })->with([-1, 2.5]);
+
+    it('lo que llega entra como producción si se fabrica y como compra si se compra', function () {
+        $fabricado = crearSkuDePrueba('FAB');
+        $comprado = crearSkuDePrueba('COM');
+        $comprado->modelo->update(['tipo_abastecimiento' => 'COMPRADO']);
+        $servicio = app(InventarioService::class);
+        $user = User::factory()->create();
+
+        expect($servicio->registrarIngreso($fabricado, 12, $user)->tipo)->toBe(TipoMovimientoInventario::PRODUCCION)
+            ->and($servicio->registrarIngreso($comprado->fresh('modelo'), 4, $user)->tipo)->toBe(TipoMovimientoInventario::COMPRA)
+            ->and($servicio->stock($fabricado))->toBe(12.0)
+            ->and(fn () => $servicio->registrarIngreso($fabricado, 0, $user))->toThrow(InvalidArgumentException::class);
+    });
 });

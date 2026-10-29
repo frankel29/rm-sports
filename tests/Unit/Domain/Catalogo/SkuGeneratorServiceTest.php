@@ -36,7 +36,7 @@ it('genera un SKU por cada talla dentro del rango, inclusive', function () {
 
     expect($skus)->toHaveCount(3) // 6, 8, 10
         ->and(Sku::query()->where('modelo_id', $this->modelo->id)->pluck('codigo')->sort()->values()->all())
-        ->toBe(['MOD-1-10', 'MOD-1-6', 'MOD-1-8']);
+        ->toBe(["{$this->modelo->codigo}-10", "{$this->modelo->codigo}-6", "{$this->modelo->codigo}-8"]);
 });
 
 it('es idempotente: generar dos veces no duplica SKUs', function () {

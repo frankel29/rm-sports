@@ -49,7 +49,7 @@ class CostosCompraRelationManager extends RelationManager
                 DatePicker::make('vigente_hasta')
                     ->label('Vigente hasta'),
                 Select::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->relationship('responsable', 'codigo')
                     ->required(),
                 Textarea::make('notas')

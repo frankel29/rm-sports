@@ -23,7 +23,9 @@ class ColegioResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nombre';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Catálogo';
+    protected static UnitEnum|string|null $navigationGroup = null;
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'colegio';
 

@@ -23,11 +23,13 @@ class GastoMensualResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'concepto';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Materiales';
+    protected static UnitEnum|string|null $navigationGroup = 'Costos';
 
     protected static ?string $modelLabel = 'gasto mensual';
 
     protected static ?string $pluralModelLabel = 'gastos mensuales';
+
+    protected static ?string $navigationLabel = 'Gastos mensuales';
 
     public static function form(Schema $schema): Schema
     {

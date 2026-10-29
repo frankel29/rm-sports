@@ -24,7 +24,7 @@ class EditModelo extends EditRecord
         $nuevos = app(SkuGeneratorService::class)->sincronizarRango($this->record);
 
         if ($nuevos > 0) {
-            Notification::make()->title("Se agregaron {$nuevos} SKU(s) por el nuevo rango de tallas")->success()->send();
+            Notification::make()->title("Se agregaron {$nuevos} talla(s) nuevas")->success()->send();
         }
     }
 }

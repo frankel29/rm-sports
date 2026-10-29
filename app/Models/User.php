@@ -37,17 +37,29 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * El backoffice es solo para administradores. VENDEDOR usará el POS y
-     * TALLER el registro de lotes, pantallas que todavía no existen.
+     * El backoffice es solo para administradores. La pantalla de venta es
+     * para vendedores y administradores. TALLER usará el registro de lotes,
+     * que todavía no existe.
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->esAdmin();
+        return match ($panel->getId()) {
+            'vender' => $this->puedeVender(),
+            default => $this->esAdmin(),
+        };
     }
 
     public function responsable(): BelongsTo
     {
         return $this->belongsTo(Responsable::class);
+    }
+
+    /**
+     * Vendedores y administradores usan la pantalla de venta.
+     */
+    public function puedeVender(): bool
+    {
+        return $this->esAdmin() || $this->rol === RolUsuario::VENDEDOR;
     }
 
     public function esAdmin(): bool

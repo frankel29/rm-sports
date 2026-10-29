@@ -7,6 +7,7 @@ use App\Domain\Importacion\Support\ConvierteCeldas;
 use App\Domain\Importacion\Support\HojaImporter;
 use App\Domain\Materiales\Models\Proveedor;
 use App\Models\User;
+use App\Support\Codigo;
 use InvalidArgumentException;
 
 class ProveedoresImporter extends HojaImporter
@@ -20,7 +21,7 @@ class ProveedoresImporter extends HojaImporter
 
     protected function importarFila(array $fila, User $user): void
     {
-        $codigo = $this->textoObligatorio($fila['codigo_proveedor'] ?? null, 'codigo_proveedor');
+        $nombre = $this->textoObligatorio($fila['nombre'] ?? null, 'nombre');
 
         $responsable = null;
         $codigoResponsable = $this->texto($fila['responsable'] ?? null);
@@ -31,10 +32,12 @@ class ProveedoresImporter extends HojaImporter
             }
         }
 
-        Proveedor::query()->updateOrCreate(
-            ['codigo' => $codigo],
+        // El código lo pone el sistema (TEXTILES_PAZ); el de la plantilla solo
+        // sirve para que las otras hojas nombren a este proveedor.
+        $proveedor = Proveedor::query()->updateOrCreate(
+            ['codigo' => Codigo::segmento($nombre)],
             [
-                'nombre' => $this->textoObligatorio($fila['nombre'] ?? null, 'nombre'),
+                'nombre' => $nombre,
                 'ruc' => $this->texto($fila['ruc'] ?? null),
                 'telefono' => $this->texto($fila['telefono'] ?? null),
                 'que_provee' => $this->texto($fila['que_provee'] ?? null),
@@ -42,5 +45,9 @@ class ProveedoresImporter extends HojaImporter
                 'notas' => $this->texto($fila['notas'] ?? null),
             ],
         );
+
+        if ($escrito = $this->texto($fila['codigo_proveedor'] ?? null)) {
+            $this->codigos()->recordar('proveedor', $escrito, $proveedor->codigo);
+        }
     }
 }

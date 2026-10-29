@@ -2,7 +2,9 @@
 
 namespace App\Filament\RelationManagers;
 
+use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Responsable;
+use App\Domain\Catalogo\Models\Talla;
 use App\Domain\Catalogo\Services\PrecioVentaService;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -19,6 +21,10 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Carbon;
 
+/**
+ * Precios de un SKU o de un conjunto. En un conjunto el precio va por talla
+ * (talla vacía = mismo precio para todas las tallas).
+ */
 class PreciosVentaRelationManager extends RelationManager
 {
     protected static string $relationship = 'preciosVenta';
@@ -45,9 +51,17 @@ class PreciosVentaRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
+        $esConjunto = $this->getOwnerRecord() instanceof Kit;
+
         return $table
             ->recordTitleAttribute('precio')
+            ->modifyQueryUsing(fn ($query) => $query->with('talla'))
+            ->defaultSort('vigente_desde', 'desc')
             ->columns([
+                TextColumn::make('talla.codigo')
+                    ->label('Talla')
+                    ->placeholder('Todas')
+                    ->visible($esConjunto),
                 TextColumn::make('precio')
                     ->label('Precio')
                     ->money('USD'),
@@ -62,26 +76,34 @@ class PreciosVentaRelationManager extends RelationManager
                     ->date()
                     ->placeholder('Vigente'),
                 TextColumn::make('responsable.codigo')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->badge(),
             ])
             ->headerActions([
                 Action::make('registrarPrecio')
                     ->label('Registrar nuevo precio')
                     ->schema([
+                        Select::make('talla_id')
+                            ->label('Talla')
+                            ->options(fn () => Talla::query()->orderBy('orden')->pluck('codigo', 'id'))
+                            ->placeholder('Todas las tallas')
+                            ->helperText('La talla del conjunto es la de la prenda principal (ej. la camiseta en el interior).')
+                            ->visible($esConjunto),
                         TextInput::make('precio')
                             ->label('Precio')
                             ->numeric()
                             ->required(),
                         Toggle::make('incluye_iva')
-                            ->label('Incluye IVA'),
+                            ->label('Incluye IVA')
+                            ->default(true),
                         DatePicker::make('vigente_desde')
                             ->label('Vigente desde')
                             ->default(now())
                             ->required(),
                         Select::make('responsable_id')
-                            ->label('Responsable')
+                            ->label('Línea')
                             ->options(fn () => Responsable::query()->pluck('codigo', 'id'))
+                            ->default(fn () => $this->getOwnerRecord()->responsable_id ?? $this->getOwnerRecord()->modelo?->responsable_id)
                             ->required(),
                         Textarea::make('notas')
                             ->label('Notas')
@@ -95,6 +117,7 @@ class PreciosVentaRelationManager extends RelationManager
                             vigenteDesde: Carbon::parse($data['vigente_desde']),
                             responsable: Responsable::query()->findOrFail($data['responsable_id']),
                             notas: $data['notas'] ?? null,
+                            talla: filled($data['talla_id'] ?? null) ? Talla::query()->findOrFail($data['talla_id']) : null,
                         );
                     }),
             ])

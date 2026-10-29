@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Skus\Schemas;
 
+use App\Filament\Forms\CampoCodigo;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
@@ -14,8 +14,9 @@ class SkuForm
         return $schema
             ->components([
                 Select::make('modelo_id')
-                    ->label('Modelo')
-                    ->relationship('modelo', 'codigo')
+                    ->label('Producto')
+                    ->relationship('modelo', 'codigo', fn ($query) => $query->with(['prenda', 'colegio']))
+                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->prenda->nombre} · {$record->colegio->nombre}")
                     ->searchable()
                     ->preload()
                     ->required(),
@@ -25,9 +26,7 @@ class SkuForm
                     ->searchable()
                     ->preload()
                     ->required(),
-                TextInput::make('codigo')
-                    ->label('Código')
-                    ->required(),
+                CampoCodigo::make(),
                 Toggle::make('activo')
                     ->label('Activo')
                     ->default(true),

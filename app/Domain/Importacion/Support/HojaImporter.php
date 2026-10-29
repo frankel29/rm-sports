@@ -18,6 +18,14 @@ abstract class HojaImporter
     abstract public function nombreHoja(): string;
 
     /**
+     * Los códigos que la plantilla escribió y su código real en el sistema.
+     */
+    protected function codigos(): CodigosDeLaPlantilla
+    {
+        return app(CodigosDeLaPlantilla::class);
+    }
+
+    /**
      * Procesa una fila ya parseada (claves = nombres de columna de la hoja).
      * Debe lanzar una excepción con mensaje claro si la fila es inválida.
      *

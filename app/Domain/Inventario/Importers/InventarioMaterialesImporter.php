@@ -27,7 +27,7 @@ class InventarioMaterialesImporter extends HojaImporter
     protected function importarFila(array $fila, User $user): void
     {
         $codigoMaterial = $this->textoObligatorio($fila['codigo_material'] ?? null, 'codigo_material');
-        $material = Material::query()->where('codigo', $codigoMaterial)->first();
+        $material = Material::query()->where('codigo', $this->codigos()->real('material', $codigoMaterial))->first();
         if (! $material) {
             throw new InvalidArgumentException("codigo_material \"{$codigoMaterial}\" no existe.");
         }

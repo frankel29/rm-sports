@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Materials\Schemas;
 
 use App\Domain\Materiales\Enums\TipoMaterial;
 use App\Domain\Materiales\Enums\UnidadMaterial;
+use App\Filament\Forms\CampoCodigo;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -16,9 +17,7 @@ class MaterialForm
     {
         return $schema
             ->components([
-                TextInput::make('codigo')
-                    ->label('Código')
-                    ->required(),
+                CampoCodigo::make(),
                 TextInput::make('nombre')
                     ->label('Nombre')
                     ->required(),
@@ -38,7 +37,7 @@ class MaterialForm
                     ->label('Ancho (m)')
                     ->numeric(),
                 Select::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->relationship('responsable', 'codigo')
                     ->required(),
                 Toggle::make('activo')

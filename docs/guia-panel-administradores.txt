@@ -1,0 +1,58 @@
+﻿Guía para administradores: qué va en cada pantalla
+
+Octubre de 2026
+
+Antes de empezar
+
+Todos entran por la misma dirección, con su correo y contraseña. El sistema lleva a cada uno a su lugar: los administradores a la administración y los vendedores a la pantalla de venta. Un administrador también puede vender: menú de su usuario (arriba a la derecha) → "Ir a la pantalla de venta".
+
+Nadie escribe códigos: el sistema los arma solo (Hermano Miguel = UEHM, su exterior talla 34 = UEHM-EXTERIOR-34).
+
+Las cuatro palabras del sistema
+
+- Colegio: Hermano Miguel.
+- Producto: lo que se guarda junto en una funda o vitrina, por colegio (Exterior del Hermano Miguel, Camiseta, Medias, Saco de lana). El exterior es UN producto aunque traiga chompa y pantalón.
+- Talla: cada talla de un producto, con su precio y cuántos quedan.
+- Conjunto: productos que se venden juntos pero se guardan por separado (Interior = camiseta + pantaloneta + medias). No tiene cantidad propia: al venderlo sale una unidad de cada producto.
+
+Pantallas del día a día (arriba en el menú)
+
+| Pantalla | Para qué |
+| Inventario | Cuánto hay: por colegio, cada producto con sus tallas; en rojo lo que se vendió sin estar registrado. Contar: escribes lo que contaste y el sistema corrige la diferencia (las tallas vacías no cambian). Llegó mercadería: lo que se terminó de confeccionar o llegó del proveedor; se suma a lo que hay |
+| Productos | Cada producto de cada colegio. Al abrirlo, la pestaña Tallas muestra precio, cuántos quedan e Historial de entradas y salidas. Botones Precios (todas las tallas de una vez) y Conteo inicial. En el exterior y el terno caqui, la pestaña Partes dice de qué piezas está hecho (ver abajo) |
+| Conjuntos | Colegio, nombre (Interior), línea y sus productos. Su precio por talla en la pestaña Precios de venta; la parte fija de la otra línea (las medias de GL a $1,50) en Precio dentro del conjunto |
+| Colegios | Solo el nombre: el código se arma solo mientras escribes (UE + iniciales) |
+| Importar hoja de precios | Carga de una vez colegios, productos, tallas, precios, cantidades y conjuntos desde el Excel de la familia (docs/plantilla_hoja_de_precios.xlsx). Primero Previsualizar, luego Confirmar |
+
+Configuración (plegada, la usa el administrador general)
+
+| Pantalla | Para qué |
+| IVA | El porcentaje vigente y desde cuándo rige |
+| Tipos de prenda | Se crean solos al cargar la hoja de precios (Exterior, Camiseta…) |
+| Líneas (RM / GL) | Las líneas de negocio. No se borran |
+| Tallas | Las tallas que existen y su orden (28 antes que 30). Se crean solas al cargar la hoja |
+| Usuarios | Nombre, correo, contraseña (mínimo 8, con letras y números), rol (Administrador o Vendedor) y línea (vacía = administrador general, ve todo) |
+
+Costos (plegada)
+
+Materiales, proveedores, gastos mensuales y tarifas de mano de obra. Se cargan aquí o con la plantilla técnica (docs/plantilla_datos_iniciales.xlsx), que ya solo sirve para esto.
+
+Reglas rápidas
+
+- Precios: para cambiar uno, registra uno nuevo; el anterior se guarda en el historial. Nunca se borra.
+- Inventario: se corrige contando (Inventario → Contar). Las entradas y salidas nunca se borran.
+- Lo que ya tiene ventas o inventario no se borra: se desactiva (interruptor "Activo"). Si intentas borrarlo, el sistema te dice por qué no.
+- Un administrador de línea solo ve y guarda lo de su línea. En la pantalla de venta todos venden RM y GL juntos.
+
+Vender solo una parte (exterior, terno caqui)
+
+1. Crea cada parte como producto del colegio, con su precio suelto por talla (Chompa, Pantalón). Puede ir en la hoja de precios con cantidad 0.
+2. Abre el Exterior → pestaña Partes → Agregar parte (Chompa, luego Pantalón). El exterior conserva su propio precio.
+3. En la venta: Exterior → "Vender solo una parte" → "Solo chompa" → talla. Sale 1 exterior, se cobra la chompa y el pantalón queda suelto. Si alguien pide directamente "Chompa" y no hay sueltas, el sistema la saca sola de un exterior.
+4. Inventario → Cuánto hay → "Piezas sin su par" muestra lo que quedó suelto. Cuando se confecciona la pieza que falta, "Armar exterior" usa la suelta y suma 1 exterior completo.
+
+Paso a paso: un colegio nuevo
+
+1. Llena su hoja en el Excel de la hoja de precios (línea, producto, talla, precio y cantidad que hay) y sus conjuntos en la pestaña Conjuntos.
+2. Importar hoja de precios → Previsualizar → si no hay errores, Confirmar.
+3. Revisa en Inventario → Cuánto hay que las cantidades estén bien.

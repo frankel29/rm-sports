@@ -3,11 +3,13 @@
 namespace App\Domain\Ventas\Services;
 
 use App\Domain\Catalogo\Models\Kit;
+use App\Domain\Catalogo\Models\KitComponente;
 use App\Domain\Catalogo\Models\Sku;
 use App\Domain\Catalogo\Services\PrecioVentaService;
 use App\Domain\Inventario\Enums\TipoMovimientoInventario;
 use App\Domain\Inventario\Models\MovimientoInventario;
 use App\Domain\Inventario\Services\InventarioService;
+use App\Domain\Inventario\Services\PiezasSueltasService;
 use App\Domain\Ventas\Enums\Canal;
 use App\Domain\Ventas\Enums\EstadoVenta;
 use App\Domain\Ventas\Enums\TipoLineaVenta;
@@ -25,9 +27,10 @@ use InvalidArgumentException;
  * la lista, calcula el total, separa cuánto es de RM y cuánto de GL y saca
  * las piezas del inventario.
  *
- * Un conjunto cuesta la suma de sus piezas en la talla elegida. Su descuento
- * lo absorbe la línea dueña del conjunto; la otra línea cobra su parte
- * completa (ej. interior de RM: GL siempre recibe su $1,50).
+ * Un conjunto tiene precio propio por talla (si no lo tiene, cuesta la suma
+ * de sus piezas). Las piezas de la otra línea cobran su precio dentro del
+ * conjunto y la línea dueña se queda con el resto; el descuento lo absorbe
+ * la línea dueña (ej. interior de RM a $13,50: GL siempre recibe su $1,50).
  */
 class VentaService
 {
@@ -35,6 +38,7 @@ class VentaService
         private readonly CajaService $cajaService,
         private readonly PrecioVentaService $precioVentaService,
         private readonly InventarioService $inventarioService,
+        private readonly PiezasSueltasService $piezasSueltas,
     ) {}
 
     /**
@@ -43,6 +47,14 @@ class VentaService
      *   ['kit_id' => 3, 'talla_id' => 7, 'cantidad' => 1, 'descuento' => '1.00']
      * Un conjunto lleva todas sus piezas en la misma talla; 'tallas'
      * (modelo_id => talla_id) permite la excepción de mezclar tallas.
+     * El vendedor puede subir el precio de un producto: un descuento negativo
+     * es un aumento ('descuento' => '-0.50' cobra 50 centavos más).
+     * En vez del descuento se puede dar el precio que se cobra por unidad
+     * ('precio' => '12.50'): el descuento sale del precio de la hoja vigente,
+     * nunca de lo que diga quien llama.
+     * Vender solo una parte de un producto que se guarda junto (la chompa de
+     * un exterior): ['sku_id' => chompa 34, 'desarmar_sku_id' => exterior 34].
+     * Sale el exterior, se cobra la chompa y el pantalón queda suelto.
      *
      * @param  array<int, array<string, mixed>>  $items
      */
@@ -72,19 +84,11 @@ class VentaService
             $descuento = 0;
 
             foreach ($items as $item) {
-                $cantidad = $this->cantidadValida($item['cantidad'] ?? 1);
-                $descuentoItem = Centavos::desde($item['descuento'] ?? 0);
+                $armado = $this->armar($item);
+                $this->persistir($venta, $armado, $user);
 
-                if ($descuentoItem < 0) {
-                    throw new InvalidArgumentException('El descuento no puede ser negativo.');
-                }
-
-                $linea = isset($item['kit_id'])
-                    ? $this->agregarConjunto($venta, Kit::query()->findOrFail($item['kit_id']), $item, $cantidad, $descuentoItem, $user)
-                    : $this->agregarPieza($venta, Sku::query()->with('modelo')->findOrFail($item['sku_id'] ?? null), $cantidad, $descuentoItem, $user);
-
-                $lista += Centavos::desde($linea->subtotal);
-                $descuento += $descuentoItem;
+                $lista += $armado['subtotal'];
+                $descuento += $armado['descuento'];
             }
 
             $venta->update([
@@ -117,7 +121,7 @@ class VentaService
 
         return AlcanceResponsable::ignorar(fn () => DB::transaction(function () use ($venta, $user, $motivo) {
             $venta->movimientos()
-                ->where('tipo', TipoMovimientoInventario::VENTA)
+                ->whereIn('tipo', [TipoMovimientoInventario::VENTA, TipoMovimientoInventario::DESARME])
                 ->get()
                 ->each(fn (MovimientoInventario $movimiento) => $this->inventarioService->reversar($movimiento, $user, "Anulación de venta #{$venta->id}"));
 
@@ -147,113 +151,269 @@ class VentaService
             ->all();
     }
 
-    private function agregarPieza(Venta $venta, Sku $sku, int $cantidad, int $descuento, User $user, ?VentaLinea $conjunto = null, ?float $cantidadPiezas = null): VentaLinea
+    /**
+     * Lo que costaría la venta sin registrar nada: total, descuento y cuánto
+     * va a cada línea. La pantalla de venta lo muestra antes de cobrar y usa
+     * el mismo cálculo que confirmar().
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array{lista: string, descuento: string, total: string, items: array<int, array{subtotal: string, total: string}>, por_responsable: array<int, string>}
+     */
+    public function cotizar(array $items): array
     {
-        $precio = $this->precioDe($sku);
-        $piezas = $cantidadPiezas ?? (float) $cantidad;
-        $subtotal = (int) round($precio * $piezas);
+        return AlcanceResponsable::ignorar(function () use ($items) {
+            $lista = 0;
+            $descuento = 0;
+            $porItem = [];
+            $porResponsable = [];
 
-        if ($descuento > $subtotal) {
-            throw new InvalidArgumentException("El descuento de {$sku->codigo} es mayor que su precio.");
-        }
+            foreach ($items as $i => $item) {
+                $armado = $this->armar($item);
 
-        $linea = $venta->lineas()->create([
-            'parent_id' => $conjunto?->id,
-            'tipo' => $conjunto ? TipoLineaVenta::COMPONENTE : TipoLineaVenta::PIEZA,
-            'sku_id' => $sku->id,
-            'kit_id' => $conjunto?->kit_id,
-            'responsable_id' => $sku->modelo->responsable_id,
-            'cantidad' => $piezas,
-            'precio_unitario' => Centavos::aDecimal($precio),
-            'subtotal' => Centavos::aDecimal($subtotal),
-            'descuento' => Centavos::aDecimal($descuento),
-            'total' => Centavos::aDecimal($subtotal - $descuento),
-        ]);
+                $lista += $armado['subtotal'];
+                $descuento += $armado['descuento'];
+                $porItem[$i] = [
+                    'subtotal' => Centavos::aDecimal($armado['subtotal']),
+                    'total' => Centavos::aDecimal($armado['subtotal'] - $armado['descuento']),
+                ];
 
-        $this->inventarioService->registrar(
-            sku: $sku,
-            tipo: TipoMovimientoInventario::VENTA,
-            cantidad: -1 * $piezas,
-            fechaHecho: $venta->fecha_hecho,
-            user: $user,
-            referencia: $venta,
-        );
+                foreach ($armado['piezas'] as $pieza) {
+                    $responsable = (int) $pieza['sku']->modelo->responsable_id;
+                    $porResponsable[$responsable] = ($porResponsable[$responsable] ?? 0) + $pieza['subtotal'] - $pieza['descuento'];
+                }
+            }
 
-        return $linea;
+            ksort($porResponsable);
+
+            return [
+                'lista' => Centavos::aDecimal($lista),
+                'descuento' => Centavos::aDecimal($descuento),
+                'total' => Centavos::aDecimal($lista - $descuento),
+                'items' => $porItem,
+                'por_responsable' => array_map(fn (int $monto) => Centavos::aDecimal($monto), $porResponsable),
+            ];
+        });
     }
 
     /**
+     * Calcula un ítem (pieza suelta o conjunto) sin escribir nada: subtotal,
+     * descuento y lo que vale cada pieza.
+     *
      * @param  array<string, mixed>  $item
+     * @return array{kit: ?Kit, desarmar?: ?Sku, cantidad: int, subtotal: int, descuento: int, piezas: array<int, array{sku: Sku, cantidad: float, subtotal: int, descuento: int}>}
      */
-    private function agregarConjunto(Venta $venta, Kit $kit, array $item, int $cantidad, int $descuento, User $user): VentaLinea
+    private function armar(array $item): array
     {
+        $cantidad = $this->cantidadValida($item['cantidad'] ?? 1);
+
+        if (! isset($item['kit_id'])) {
+            $sku = Sku::query()->with('modelo')->findOrFail($item['sku_id'] ?? null);
+            $subtotal = $this->precioDe($sku) * $cantidad;
+            $descuento = $this->descuentoDe($item, $subtotal, $cantidad);
+
+            if ($descuento > $subtotal) {
+                throw new InvalidArgumentException("El descuento de {$this->nombre($sku)} es mayor que su precio.");
+            }
+
+            return [
+                'kit' => null,
+                'desarmar' => isset($item['desarmar_sku_id']) ? $this->piezasSueltas->enteroDe($sku, (int) $item['desarmar_sku_id']) : null,
+                'cantidad' => $cantidad,
+                'subtotal' => $subtotal,
+                'descuento' => $descuento,
+                'piezas' => [['sku' => $sku, 'cantidad' => (float) $cantidad, 'subtotal' => $subtotal, 'descuento' => $descuento]],
+            ];
+        }
+
+        $kit = Kit::query()->findOrFail($item['kit_id']);
         $componentes = $kit->componentes()->get();
 
         if ($componentes->isEmpty()) {
-            throw new InvalidArgumentException("El conjunto {$kit->codigo} no tiene piezas definidas.");
+            throw new InvalidArgumentException("El conjunto {$kit->nombre} no tiene productos definidos.");
         }
 
         $tallas = $item['tallas'] ?? [];
 
-        // Resolver SKU, precio y subtotal de cada pieza antes de escribir nada.
-        $piezas = $componentes->map(function ($componente) use ($item, $tallas, $cantidad, $kit) {
+        // Resolver SKU y precio suelto de cada pieza antes de escribir nada.
+        $piezas = $componentes->map(function (KitComponente $componente) use ($item, $tallas, $cantidad, $kit) {
             $tallaId = $tallas[$componente->modelo_id] ?? $item['talla_id'] ?? null;
 
-            $sku = Sku::query()->with('modelo')
+            $sku = Sku::query()->with(['modelo', 'talla'])
                 ->where('modelo_id', $componente->modelo_id)
                 ->where('talla_id', $tallaId)
                 ->first()
-                ?? throw new InvalidArgumentException("El conjunto {$kit->codigo} no tiene esa talla en todas sus piezas.");
+                ?? throw new InvalidArgumentException("El conjunto {$kit->nombre} no tiene esa talla en todos sus productos.");
 
             $cantidadPiezas = $cantidad * (float) $componente->cantidad;
 
             return [
+                'componente' => $componente,
                 'sku' => $sku,
                 'cantidad' => $cantidadPiezas,
-                'subtotal' => (int) round($this->precioDe($sku) * $cantidadPiezas),
+                'lista' => (int) round($this->precioDe($sku) * $cantidadPiezas),
             ];
-        })->values();
+        })->values()->all();
 
-        $subtotal = $piezas->sum('subtotal');
+        foreach ($this->subtotalesConjunto($kit, $piezas, $cantidad) as $i => $subtotalPieza) {
+            $piezas[$i]['subtotal'] = $subtotalPieza;
+        }
+
+        $subtotal = array_sum(array_column($piezas, 'subtotal'));
+        $descuento = $this->descuentoDe($item, $subtotal, $cantidad);
 
         if ($descuento > $subtotal) {
-            throw new InvalidArgumentException("El descuento del conjunto {$kit->codigo} es mayor que su precio.");
+            throw new InvalidArgumentException("El descuento del conjunto {$kit->nombre} es mayor que su precio.");
         }
 
-        $cabecera = $venta->lineas()->create([
-            'tipo' => TipoLineaVenta::CONJUNTO,
-            'kit_id' => $kit->id,
-            'responsable_id' => $kit->responsable_id,
+        foreach ($this->repartirDescuentoConjunto($descuento, $piezas, $kit->responsable_id) as $i => $descuentoPieza) {
+            $piezas[$i]['descuento'] = $descuentoPieza;
+        }
+
+        return [
+            'kit' => $kit,
             'cantidad' => $cantidad,
-            'precio_unitario' => Centavos::aDecimal(intdiv($subtotal, $cantidad)),
-            'subtotal' => Centavos::aDecimal($subtotal),
-            'descuento' => Centavos::aDecimal($descuento),
-            'total' => Centavos::aDecimal($subtotal - $descuento),
-        ]);
+            'subtotal' => $subtotal,
+            'descuento' => $descuento,
+            'piezas' => $piezas,
+        ];
+    }
 
-        $descuentos = $this->repartirDescuentoConjunto($descuento, $piezas->all(), $kit->responsable_id);
+    /**
+     * Guarda el ítem armado: la cabecera del conjunto (si lo es), una línea
+     * por pieza y su salida del inventario.
+     *
+     * @param  array{kit: ?Kit, desarmar?: ?Sku, cantidad: int, subtotal: int, descuento: int, piezas: array<int, array{sku: Sku, cantidad: float, subtotal: int, descuento: int}>}  $armado
+     */
+    private function persistir(Venta $venta, array $armado, User $user): void
+    {
+        $cabecera = null;
 
-        foreach ($piezas as $i => $pieza) {
-            $this->agregarPieza($venta, $pieza['sku'], $cantidad, $descuentos[$i], $user, $cabecera, $pieza['cantidad']);
+        if ($armado['desarmar'] ?? null) {
+            $this->piezasSueltas->desarmar($armado['desarmar'], (float) $armado['cantidad'], $user, $venta->fecha_hecho, $venta);
         }
 
-        return $cabecera;
+        if ($armado['kit']) {
+            $cabecera = $venta->lineas()->create([
+                'tipo' => TipoLineaVenta::CONJUNTO,
+                'kit_id' => $armado['kit']->id,
+                'responsable_id' => $armado['kit']->responsable_id,
+                'cantidad' => $armado['cantidad'],
+                'precio_unitario' => Centavos::aDecimal(intdiv($armado['subtotal'], $armado['cantidad'])),
+                'subtotal' => Centavos::aDecimal($armado['subtotal']),
+                'descuento' => Centavos::aDecimal($armado['descuento']),
+                'total' => Centavos::aDecimal($armado['subtotal'] - $armado['descuento']),
+            ]);
+        }
+
+        foreach ($armado['piezas'] as $pieza) {
+            $venta->lineas()->create([
+                'parent_id' => $cabecera?->id,
+                'tipo' => $cabecera ? TipoLineaVenta::COMPONENTE : TipoLineaVenta::PIEZA,
+                'sku_id' => $pieza['sku']->id,
+                'kit_id' => $cabecera?->kit_id,
+                'responsable_id' => $pieza['sku']->modelo->responsable_id,
+                'cantidad' => $pieza['cantidad'],
+                'precio_unitario' => Centavos::aDecimal((int) round($pieza['subtotal'] / $pieza['cantidad'])),
+                'subtotal' => Centavos::aDecimal($pieza['subtotal']),
+                'descuento' => Centavos::aDecimal($pieza['descuento']),
+                'total' => Centavos::aDecimal($pieza['subtotal'] - $pieza['descuento']),
+            ]);
+
+            $this->inventarioService->registrar(
+                sku: $pieza['sku'],
+                tipo: TipoMovimientoInventario::VENTA,
+                cantidad: -1 * $pieza['cantidad'],
+                fechaHecho: $venta->fecha_hecho,
+                user: $user,
+                referencia: $venta,
+            );
+        }
+    }
+
+    /**
+     * Cuánto vale cada pieza dentro del conjunto. Con precio de conjunto, las
+     * piezas de la otra línea cobran su precio dentro del conjunto (o su
+     * precio suelto si no tienen) y las de la línea dueña se reparten el resto
+     * en proporción a su precio suelto. Sin precio de conjunto, cada pieza
+     * vale su precio suelto.
+     *
+     * La talla del conjunto es la mayor entre las piezas de la línea dueña
+     * (en el interior manda la camiseta, no la talla de las medias).
+     *
+     * @param  array<int, array{componente: KitComponente, sku: Sku, cantidad: float, lista: int}>  $piezas
+     * @return array<int, int>
+     */
+    private function subtotalesConjunto(Kit $kit, array $piezas, int $cantidad): array
+    {
+        $propias = $this->piezasDeLinea($piezas, $kit->responsable_id);
+        // Si la línea dueña no tiene piezas en el conjunto, todas se reparten el precio.
+        $grupoResto = $propias ?: $piezas;
+        $fijas = array_diff_key($piezas, $grupoResto);
+
+        $tallaConjunto = collect($grupoResto)->map(fn ($p) => $p['sku']->talla)->sortByDesc('orden')->first();
+        $precioConjunto = $this->precioVentaService->centavos($kit, $tallaConjunto);
+
+        if ($precioConjunto === null) {
+            return array_column($piezas, 'lista');
+        }
+
+        $total = $precioConjunto * $cantidad;
+
+        $subtotales = [];
+        foreach ($fijas as $i => $pieza) {
+            $precioEnConjunto = $this->precioVentaService->centavos($pieza['componente']);
+            $subtotales[$i] = $precioEnConjunto !== null
+                ? (int) round($precioEnConjunto * $pieza['cantidad'])
+                : $pieza['lista'];
+        }
+
+        $resto = $total - array_sum($subtotales);
+
+        if ($resto < 0) {
+            throw new InvalidArgumentException("El precio del conjunto {$kit->nombre} en talla {$tallaConjunto->codigo} es menor que lo que cobran las piezas de la otra línea.");
+        }
+
+        $subtotales += Centavos::repartir($resto, array_map(fn ($p) => $p['lista'], $grupoResto));
+        ksort($subtotales);
+
+        return $subtotales;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $piezas
+     * @return array<int, array<string, mixed>>
+     */
+    private function piezasDeLinea(array $piezas, int $responsableId): array
+    {
+        return array_filter($piezas, fn ($p) => (int) $p['sku']->modelo->responsable_id === $responsableId);
     }
 
     /**
      * Primero absorben el descuento las piezas de la línea dueña del conjunto
-     * (en proporción a su precio); solo si las supera, el resto pasa a las
-     * piezas de la otra línea.
+     * (en proporción a lo que valen en el conjunto); solo si las supera, el
+     * resto pasa a las piezas de la otra línea. Un aumento (descuento
+     * negativo) es todo de la línea dueña: la otra sigue cobrando su parte.
      *
      * @param  array<int, array{sku: Sku, cantidad: float, subtotal: int}>  $piezas
      * @return array<int, int>
      */
-    private function repartirDescuentoConjunto(int $descuento, array $piezas, ?int $responsableDueno): array
+    private function repartirDescuentoConjunto(int $descuento, array $piezas, int $responsableDueno): array
     {
         $resultado = array_fill_keys(array_keys($piezas), 0);
 
-        $propias = array_filter($piezas, fn ($p) => $p['sku']->modelo->responsable_id === $responsableDueno);
+        $propias = $this->piezasDeLinea($piezas, $responsableDueno);
         $ajenas = array_diff_key($piezas, $propias);
+
+        if ($descuento < 0) {
+            $grupo = $propias ?: $piezas;
+            $aumentos = Centavos::repartir(-$descuento, array_map(fn ($p) => $p['subtotal'], $grupo));
+
+            foreach ($aumentos as $i => $aumento) {
+                $resultado[$i] = -$aumento;
+            }
+
+            return $resultado;
+        }
 
         foreach ([$propias, $ajenas] as $grupo) {
             if ($descuento === 0 || $grupo === []) {
@@ -275,10 +435,37 @@ class VentaService
 
     private function precioDe(Sku $sku): int
     {
-        $precio = $this->precioVentaService->vigente($sku)
-            ?? throw new InvalidArgumentException("{$sku->codigo} no tiene precio de venta vigente.");
+        return $this->precioVentaService->centavos($sku)
+            ?? throw new InvalidArgumentException("{$this->nombre($sku)} no tiene precio.");
+    }
 
-        return Centavos::desde($this->precioVentaService->calcularConIva($precio));
+    /**
+     * Cómo lo nombra la familia: "Camiseta talla 36", nunca el código.
+     */
+    private function nombre(Sku $sku): string
+    {
+        $sku->loadMissing(['modelo.prenda', 'talla']);
+
+        return "{$sku->modelo->prenda->nombre} talla {$sku->talla->codigo}";
+    }
+
+    /**
+     * El descuento del ítem en centavos: el que viene, o la diferencia entre
+     * la hoja y el precio que se cobra (negativa si se cobra más).
+     *
+     * @param  array<string, mixed>  $item
+     */
+    private function descuentoDe(array $item, int $subtotal, int $cantidad): int
+    {
+        if (! array_key_exists('precio', $item)) {
+            return Centavos::desde($item['descuento'] ?? 0);
+        }
+
+        if (! is_numeric($item['precio']) || (float) $item['precio'] < 0) {
+            throw new InvalidArgumentException('El precio debe ser un número, cero o más.');
+        }
+
+        return $subtotal - Centavos::desde($item['precio']) * $cantidad;
     }
 
     private function cantidadValida(mixed $cantidad): int

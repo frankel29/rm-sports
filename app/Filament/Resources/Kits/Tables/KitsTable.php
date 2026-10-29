@@ -17,14 +17,19 @@ class KitsTable
     {
         return $table
             ->columns([
+                TextColumn::make('nombre')
+                    ->label('Conjunto')
+                    ->weight('bold')
+                    ->searchable(),
+                TextColumn::make('colegio.nombre')
+                    ->label('Colegio')
+                    ->searchable(),
                 TextColumn::make('codigo')
                     ->label('Código')
-                    ->searchable(),
-                TextColumn::make('nombre')
-                    ->label('Nombre')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('responsable.codigo')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->badge(),
                 IconColumn::make('activo')
                     ->label('Activo')
@@ -32,7 +37,7 @@ class KitsTable
             ])
             ->filters([
                 SelectFilter::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->options(fn () => Responsable::query()->pluck('codigo', 'id')),
             ])
             ->recordActions([

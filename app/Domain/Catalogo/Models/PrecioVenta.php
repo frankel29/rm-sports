@@ -16,6 +16,7 @@ class PrecioVenta extends Model
     protected $fillable = [
         'vendible_type',
         'vendible_id',
+        'talla_id',
         'precio',
         'incluye_iva',
         'vigente_desde',
@@ -38,6 +39,12 @@ class PrecioVenta extends Model
     public function vendible(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /** Solo en precios de conjunto; NULL = todas las tallas. */
+    public function talla(): BelongsTo
+    {
+        return $this->belongsTo(Talla::class);
     }
 
     public function responsable(): BelongsTo

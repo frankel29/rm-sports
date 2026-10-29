@@ -9,6 +9,7 @@ use App\Domain\Costeo\Models\TarifaManoObra;
 use App\Domain\Importacion\Support\ConvierteCeldas;
 use App\Domain\Importacion\Support\HojaImporter;
 use App\Models\User;
+use App\Support\Codigo;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
@@ -24,7 +25,8 @@ class ManoDeObraImporter extends HojaImporter
     protected function importarFila(array $fila, User $user): void
     {
         $codigoPrenda = $this->textoObligatorio($fila['codigo_prenda'] ?? null, 'codigo_prenda');
-        $prenda = Prenda::query()->where('codigo', $codigoPrenda)->first();
+        // Acepta el código (CHOMPA) o el nombre de la prenda (Chompa).
+        $prenda = Prenda::query()->whereIn('codigo', [$codigoPrenda, Codigo::segmento($codigoPrenda)])->first();
         if (! $prenda) {
             throw new InvalidArgumentException("codigo_prenda \"{$codigoPrenda}\" no existe.");
         }

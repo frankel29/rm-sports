@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Proveedors\Schemas;
 
+use App\Filament\Forms\CampoCodigo;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -14,8 +15,7 @@ class ProveedorForm
     {
         return $schema
             ->components([
-                TextInput::make('codigo')
-                    ->label('Código'),
+                CampoCodigo::make(),
                 TextInput::make('nombre')
                     ->label('Nombre')
                     ->required(),
@@ -28,7 +28,7 @@ class ProveedorForm
                     ->label('Qué provee')
                     ->columnSpanFull(),
                 Select::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->relationship('responsable', 'codigo'),
                 Toggle::make('activo')
                     ->label('Activo')

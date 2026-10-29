@@ -23,11 +23,13 @@ class PrendaResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nombre';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Catálogo';
+    protected static UnitEnum|string|null $navigationGroup = 'Configuración';
 
-    protected static ?string $modelLabel = 'prenda';
+    protected static ?string $modelLabel = 'tipo de prenda';
 
-    protected static ?string $pluralModelLabel = 'prendas';
+    protected static ?string $pluralModelLabel = 'tipos de prenda';
+
+    protected static ?string $navigationLabel = 'Tipos de prenda';
 
     public static function form(Schema $schema): Schema
     {

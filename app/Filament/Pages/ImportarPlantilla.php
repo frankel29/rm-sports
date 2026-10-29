@@ -19,11 +19,13 @@ class ImportarPlantilla extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUpTray;
 
-    protected static UnitEnum|string|null $navigationGroup = 'Herramientas';
+    protected static UnitEnum|string|null $navigationGroup = null;
 
-    protected static ?string $navigationLabel = 'Importar plantilla';
+    protected static ?int $navigationSort = 4;
 
-    protected static ?string $title = 'Importar plantilla de datos iniciales';
+    protected static ?string $navigationLabel = 'Importar hoja de precios';
+
+    protected static ?string $title = 'Importar hoja de precios';
 
     public static function canAccess(): bool
     {
@@ -52,10 +54,12 @@ class ImportarPlantilla extends Page
         return $schema
             ->components([
                 FileUpload::make('archivo')
-                    ->label('Plantilla Excel (.xlsx)')
+                    ->label('Archivo Excel (.xlsx)')
+                    ->helperText('Acepta la hoja de precios de la familia (una pestaña por colegio y la pestaña Conjuntos) o la plantilla técnica de datos iniciales.')
                     ->disk('local')
                     ->directory('importaciones-temp')
                     ->visibility('private')
+                    ->maxSize(10240)
                     ->acceptedFileTypes([
                         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                     ])

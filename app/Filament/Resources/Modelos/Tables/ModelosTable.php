@@ -40,28 +40,29 @@ class ModelosTable
     {
         return $table
             ->columns([
-                TextColumn::make('codigo')
-                    ->label('Código')
+                TextColumn::make('prenda.nombre')
+                    ->label('Producto')
+                    ->weight('bold')
                     ->searchable(),
                 TextColumn::make('colegio.nombre')
                     ->label('Colegio')
                     ->searchable(),
-                TextColumn::make('prenda.nombre')
-                    ->label('Prenda')
-                    ->searchable(),
+                TextColumn::make('tipo_abastecimiento')
+                    ->label('Se fabrica o se compra')
+                    ->badge(),
+                TextColumn::make('codigo')
+                    ->label('Código')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('genero')
                     ->label('Género')
                     ->badge()
-                    ->searchable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('color')
                     ->label('Color')
-                    ->searchable(),
-                TextColumn::make('tipo_abastecimiento')
-                    ->label('Abastecimiento')
-                    ->badge()
-                    ->searchable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('responsable.codigo')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->badge(),
                 IconColumn::make('activo')
                     ->label('Activo')
@@ -69,10 +70,10 @@ class ModelosTable
             ])
             ->filters([
                 SelectFilter::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->options(fn () => Responsable::query()->pluck('codigo', 'id')),
                 SelectFilter::make('tipo_abastecimiento')
-                    ->label('Abastecimiento')
+                    ->label('Se fabrica o se compra')
                     ->options(TipoAbastecimiento::class),
             ])
             ->recordActions([
@@ -101,7 +102,7 @@ class ModelosTable
         return Action::make('precios')
             ->label('Precios')
             ->icon('heroicon-o-currency-dollar')
-            ->modalHeading(fn (Modelo $record) => "Precios de {$record->codigo}")
+            ->modalHeading(fn (Modelo $record) => "Precios de {$record->prenda->nombre} {$record->colegio->nombre}")
             ->fillForm(fn (Modelo $record) => [
                 'responsable_id' => $record->responsable_id,
                 'incluye_iva' => true,
@@ -180,7 +181,7 @@ class ModelosTable
         return Action::make('conteoInicial')
             ->label('Conteo inicial')
             ->icon('heroicon-o-clipboard-document-check')
-            ->modalHeading(fn (Modelo $record) => "Conteo inicial de {$record->codigo}")
+            ->modalHeading(fn (Modelo $record) => "Conteo inicial de {$record->prenda->nombre} {$record->colegio->nombre}")
             ->fillForm(function (Modelo $record) {
                 $inventario = app(InventarioService::class);
 
@@ -258,7 +259,7 @@ class ModelosTable
     private static function accionGenerarSkus(): Action
     {
         return Action::make('generarSkus')
-            ->label('Generar SKUs')
+            ->label('Crear tallas que falten')
             ->icon('heroicon-o-squares-plus')
             ->schema([
                 Select::make('talla_desde_id')
@@ -277,7 +278,7 @@ class ModelosTable
                 $skus = app(SkuGeneratorService::class)->generarParaModelo($record, $tallaDesde, $tallaHasta);
 
                 Notification::make()
-                    ->title("{$skus->count()} SKU(s) generados o ya existentes")
+                    ->title("El producto tiene {$skus->count()} talla(s)")
                     ->success()
                     ->send();
             });

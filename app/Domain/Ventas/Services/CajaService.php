@@ -69,6 +69,30 @@ class CajaService
             ->first();
     }
 
+    /**
+     * Mientras la familia no lleve el cierre de caja, la caja trabaja sola:
+     * la primera venta del día la abre en cero, y si quedó abierta la de un
+     * día anterior, la cierra contando exactamente lo esperado. Así las
+     * ventas siguen agrupadas por día y por línea sin que nadie la vea.
+     */
+    public function asegurarDeHoy(User $user): Caja
+    {
+        if ($abierta = $this->abiertaDeHoy()) {
+            return $abierta;
+        }
+
+        return DB::transaction(function () use ($user) {
+            $anterior = Caja::query()->where('estado', EstadoCaja::ABIERTA)->lockForUpdate()->first();
+
+            if ($anterior) {
+                $esperados = $this->resumen($anterior)->pluck('esperado', 'responsable_id')->all();
+                $this->cerrar($anterior, $esperados, $user, 'Cierre automático');
+            }
+
+            return $this->abiertaDeHoy() ?? $this->abrir($user);
+        });
+    }
+
     public function exigirAbiertaDeHoy(): Caja
     {
         return $this->abiertaDeHoy()

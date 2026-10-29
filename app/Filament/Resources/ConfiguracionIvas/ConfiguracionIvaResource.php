@@ -27,6 +27,8 @@ class ConfiguracionIvaResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Configuración de IVA';
 
+    protected static ?string $navigationLabel = 'IVA';
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->esAdminGeneral();

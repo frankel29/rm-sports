@@ -88,9 +88,9 @@ class CambioTallaService
 
     private function precioDe(Sku $sku): int
     {
-        $precio = $this->precioVentaService->vigente($sku)
-            ?? throw new InvalidArgumentException("{$sku->codigo} no tiene precio de venta vigente.");
+        $sku->loadMissing(['modelo.prenda', 'talla']);
 
-        return Centavos::desde($this->precioVentaService->calcularConIva($precio));
+        return $this->precioVentaService->centavos($sku)
+            ?? throw new InvalidArgumentException("{$sku->modelo->prenda->nombre} talla {$sku->talla->codigo} no tiene precio.");
     }
 }

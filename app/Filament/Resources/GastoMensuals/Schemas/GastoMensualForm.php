@@ -20,7 +20,7 @@ class GastoMensualForm
                     ->label('Monto mensual')
                     ->numeric(),
                 Select::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->relationship('responsable', 'codigo'),
                 Textarea::make('notas')
                     ->label('Notas')

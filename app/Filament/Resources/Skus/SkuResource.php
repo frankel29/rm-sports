@@ -25,11 +25,13 @@ class SkuResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'codigo';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Catálogo';
+    protected static UnitEnum|string|null $navigationGroup = null;
 
-    protected static ?string $modelLabel = 'SKU';
+    protected static bool $shouldRegisterNavigation = false;
 
-    protected static ?string $pluralModelLabel = 'SKUs';
+    protected static ?string $modelLabel = 'talla de producto';
+
+    protected static ?string $pluralModelLabel = 'tallas de productos';
 
     public static function form(Schema $schema): Schema
     {

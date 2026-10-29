@@ -23,7 +23,7 @@ class TallaResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'codigo';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Catálogo';
+    protected static UnitEnum|string|null $navigationGroup = 'Configuración';
 
     protected static ?string $modelLabel = 'talla';
 

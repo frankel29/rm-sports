@@ -46,7 +46,7 @@ function modeloConSkus(): Modelo
 {
     Livewire::test(CreateModelo::class)->fillForm(datosModelo())->call('create')->assertHasNoFormErrors();
 
-    return Modelo::query()->where('codigo', 'HMCH')->firstOrFail();
+    return Modelo::query()->sole();
 }
 
 it('al crear un modelo con rango de tallas crea un SKU por talla', function () {

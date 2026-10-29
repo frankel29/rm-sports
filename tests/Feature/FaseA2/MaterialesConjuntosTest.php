@@ -78,7 +78,10 @@ it('acepta la unidad CONO', function () {
         ->call('create')
         ->assertHasNoFormErrors();
 
-    expect(Material::query()->where('codigo', 'HILO-1')->value('unidad')->value)->toBe('CONO');
+    $hilo = Material::query()->sole();
+
+    expect($hilo->unidad->value)->toBe('CONO')
+        ->and($hilo->codigo)->toBe('INSUMO-HILO_AZUL');
 });
 
 it('crea un conjunto con sus piezas en un solo formulario', function () {
@@ -87,7 +90,7 @@ it('crea un conjunto con sus piezas en un solo formulario', function () {
 
     Livewire::test(CreateKit::class)
         ->fillForm([
-            'codigo' => 'HMEXT', 'nombre' => 'Exterior Hermano Miguel', 'responsable_id' => test()->rm->id,
+            'colegio_id' => $chompa->colegio_id, 'nombre' => 'Exterior', 'responsable_id' => test()->rm->id,
             'componentes' => [
                 ['modelo_id' => $chompa->id, 'cantidad' => 1],
                 ['modelo_id' => $pantalon->id, 'cantidad' => 1],
@@ -96,15 +99,18 @@ it('crea un conjunto con sus piezas en un solo formulario', function () {
         ->call('create')
         ->assertHasNoFormErrors();
 
-    expect(Kit::query()->where('codigo', 'HMEXT')->firstOrFail()->componentes()->count())->toBe(2);
+    $exterior = Kit::query()->sole();
+
+    expect($exterior->componentes()->count())->toBe(2)
+        ->and($exterior->codigo)->toBe($chompa->colegio->codigo.'-EXTERIOR');
 });
 
-it('crea el colegio desde el mismo formulario del modelo', function () {
+it('crea el colegio desde el mismo formulario del modelo, con el código armado desde el nombre', function () {
     Livewire::test(CreateModelo::class)
-        ->callFormComponentAction('colegio_id', 'createOption', data: ['codigo' => 'UE_LS', 'nombre' => 'La Salle'])
+        ->callFormComponentAction('colegio_id', 'createOption', data: ['codigo' => 'ESCRITO', 'nombre' => 'Unidad Educativa La Salle'])
         ->assertHasNoFormComponentActionErrors();
 
-    expect(Colegio::query()->where('codigo', 'UE_LS')->exists())->toBeTrue();
+    expect(Colegio::query()->sole()->codigo)->toBe('UELS');
 });
 
 it('un admin de línea que pone precios queda en su línea aunque elija la otra', function () {

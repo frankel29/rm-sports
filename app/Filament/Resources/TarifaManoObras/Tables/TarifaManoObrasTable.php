@@ -29,7 +29,7 @@ class TarifaManoObrasTable
                     ->label('Valor')
                     ->money('USD'),
                 TextColumn::make('responsable.codigo')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->badge(),
                 TextColumn::make('vigente_desde')
                     ->label('Vigente desde')
@@ -41,7 +41,7 @@ class TarifaManoObrasTable
             ])
             ->filters([
                 SelectFilter::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->options(fn () => Responsable::query()->pluck('codigo', 'id')),
             ])
             ->recordActions([

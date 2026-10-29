@@ -31,7 +31,7 @@ class SkusTable
                     ->label('Código')
                     ->searchable(),
                 TextColumn::make('modelo.codigo')
-                    ->label('Modelo')
+                    ->label('Producto')
                     ->searchable(),
                 TextColumn::make('modelo.colegio.nombre')
                     ->label('Colegio'),
@@ -40,7 +40,7 @@ class SkusTable
                 TextColumn::make('talla.codigo')
                     ->label('Talla'),
                 TextColumn::make('modelo.responsable.codigo')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->badge(),
                 TextColumn::make('stock')
                     ->label('Stock actual')
@@ -53,7 +53,7 @@ class SkusTable
             ])
             ->filters([
                 SelectFilter::make('modelo.responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->options(fn () => Responsable::query()->pluck('codigo', 'id'))
                     ->query(fn ($query, array $data) => $query->when(
                         $data['value'] ?? null,

@@ -16,7 +16,7 @@ class CreateModelo extends CreateRecord
         $nuevos = app(SkuGeneratorService::class)->sincronizarRango($this->record);
 
         if ($nuevos > 0) {
-            Notification::make()->title("Se crearon {$nuevos} SKU(s), uno por talla")->success()->send();
+            Notification::make()->title("Se crearon {$nuevos} talla(s)")->success()->send();
         }
     }
 }

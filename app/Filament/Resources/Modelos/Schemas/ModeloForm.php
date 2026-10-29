@@ -7,6 +7,8 @@ use App\Domain\Catalogo\Enums\Genero;
 use App\Domain\Catalogo\Enums\TipoAbastecimiento;
 use App\Domain\Catalogo\Enums\TipoTalla;
 use App\Domain\Catalogo\Models\Talla;
+use App\Filament\Forms\CampoCodigo;
+use App\Filament\Resources\Colegios\Schemas\ColegioForm;
 use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -21,9 +23,7 @@ class ModeloForm
     {
         return $schema
             ->components([
-                TextInput::make('codigo')
-                    ->label('Código')
-                    ->required(),
+                CampoCodigo::make(),
                 Select::make('colegio_id')
                     ->label('Colegio')
                     ->relationship('colegio', 'nombre')
@@ -31,17 +31,15 @@ class ModeloForm
                     ->preload()
                     ->required()
                     ->createOptionForm([
-                        TextInput::make('codigo')->label('Código')->required()->unique('colegios', 'codigo'),
-                        TextInput::make('nombre')->label('Nombre')->required(),
+                        ...ColegioForm::nombreYCodigo(),
                     ]),
                 Select::make('prenda_id')
-                    ->label('Prenda')
+                    ->label('Tipo de prenda')
                     ->relationship('prenda', 'nombre')
                     ->searchable()
                     ->preload()
                     ->required()
                     ->createOptionForm([
-                        TextInput::make('codigo')->label('Código')->required()->unique('prendas', 'codigo'),
                         TextInput::make('nombre')->label('Nombre')->required(),
                         Select::make('categoria')->label('Categoría')->options(CategoriaPrenda::class)->required(),
                     ]),
@@ -51,7 +49,7 @@ class ModeloForm
                 TextInput::make('color')
                     ->label('Color'),
                 Select::make('tipo_abastecimiento')
-                    ->label('Tipo de abastecimiento')
+                    ->label('¿Se fabrica o se compra?')
                     ->options(TipoAbastecimiento::class)
                     ->required(),
                 Select::make('proveedor_id')
@@ -60,12 +58,11 @@ class ModeloForm
                     ->searchable()
                     ->preload()
                     ->createOptionForm([
-                        TextInput::make('codigo')->label('Código')->unique('proveedores', 'codigo'),
                         TextInput::make('nombre')->label('Nombre')->required(),
                         TextInput::make('telefono')->label('Teléfono')->tel(),
                     ]),
                 Select::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->relationship('responsable', 'codigo')
                     ->required(),
                 Select::make('talla_desde_id')
@@ -80,7 +77,7 @@ class ModeloForm
                     ->searchable()
                     ->preload()
                     ->createOptionForm(self::formularioTalla())
-                    ->helperText('Al guardar se crea un SKU por cada talla del rango.')
+                    ->helperText('Al guardar se crean todas las tallas del rango.')
                     ->rule(fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
                         $desde = Talla::query()->find($get('talla_desde_id'));
                         $hasta = Talla::query()->find($value);

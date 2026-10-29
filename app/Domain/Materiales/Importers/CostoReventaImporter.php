@@ -45,7 +45,7 @@ class CostoReventaImporter extends HojaImporter
         $proveedor = null;
         $codigoProveedor = $this->texto($fila['codigo_proveedor'] ?? null);
         if ($codigoProveedor) {
-            $proveedor = Proveedor::query()->where('codigo', $codigoProveedor)->first();
+            $proveedor = Proveedor::query()->where('codigo', $this->codigos()->real('proveedor', $codigoProveedor))->first();
             if (! $proveedor) {
                 throw new InvalidArgumentException("codigo_proveedor \"{$codigoProveedor}\" no existe.");
             }

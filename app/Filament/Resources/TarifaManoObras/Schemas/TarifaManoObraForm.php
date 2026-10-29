@@ -32,7 +32,7 @@ class TarifaManoObraForm
                     ->numeric()
                     ->required(),
                 Select::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->relationship('responsable', 'codigo')
                     ->required(),
                 DatePicker::make('vigente_desde')

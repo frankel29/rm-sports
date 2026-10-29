@@ -7,17 +7,22 @@ use App\Domain\Catalogo\Enums\TipoAbastecimiento;
 use App\Domain\Materiales\Models\BomLinea;
 use App\Domain\Materiales\Models\CostoCompra;
 use App\Domain\Materiales\Models\Proveedor;
+use App\Support\Codigo;
 use App\Support\Concerns\FiltraPorResponsable;
+use App\Support\Concerns\GeneraCodigo;
+use App\Support\Concerns\SeBorraSoloSinUso;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Modelo extends Model
 {
     use FiltraPorResponsable;
+    use GeneraCodigo;
+    use SeBorraSoloSinUso;
 
     protected $fillable = [
-        'codigo',
         'colegio_id',
         'prenda_id',
         'genero',
@@ -31,6 +36,22 @@ class Modelo extends Model
         'revision',
         'notas',
     ];
+
+    /**
+     * COLEGIO-PRENDA (UEHM-CHOMPA). Color y género solo cuando distinguen dos
+     * productos de la misma prenda: UEHM-CAMISA-BLANCO-MUJER.
+     */
+    public function codigoBase(): string
+    {
+        $genero = $this->genero instanceof Genero ? $this->genero : Genero::tryFrom((string) $this->genero);
+
+        return Codigo::unir(
+            Colegio::query()->whereKey($this->colegio_id)->value('codigo'),
+            Prenda::query()->whereKey($this->prenda_id)->value('codigo'),
+            Codigo::segmento($this->color),
+            $genero && $genero !== Genero::UNISEX ? $genero->value : null,
+        );
+    }
 
     protected function casts(): array
     {
@@ -86,6 +107,15 @@ class Modelo extends Model
         return $this->hasMany(CostoCompra::class);
     }
 
+    /**
+     * Las partes de un producto que se guarda junto (chompa y pantalón del
+     * exterior). Vacío en un producto simple.
+     */
+    public function partes(): HasMany
+    {
+        return $this->hasMany(ModeloParte::class);
+    }
+
     public function esFabricado(): bool
     {
         return $this->tipo_abastecimiento === TipoAbastecimiento::FABRICADO;
@@ -94,5 +124,31 @@ class Modelo extends Model
     public function esComprado(): bool
     {
         return $this->tipo_abastecimiento === TipoAbastecimiento::COMPRADO;
+    }
+
+    public function motivoParaNoBorrar(): ?string
+    {
+        if ($this->skus()->withoutGlobalScopes()->get()->contains(fn (Sku $sku) => $sku->motivoParaNoBorrar() !== null)) {
+            return 'Este producto ya tiene ventas o inventario: desactívalo en vez de borrarlo.';
+        }
+
+        if (DB::table('kit_componentes')->where('modelo_id', $this->id)->exists()) {
+            return 'Este producto es parte de un conjunto: quítalo del conjunto primero.';
+        }
+
+        if (DB::table('modelo_partes')->where('parte_modelo_id', $this->id)->exists()) {
+            return 'Este producto es una parte de otro (la chompa del exterior): quítalo de sus partes primero.';
+        }
+
+        $conHistorial = DB::table('demandas_no_atendidas')->where('modelo_id', $this->id)->exists()
+            || $this->bomLineas()->exists()
+            || $this->costosCompra()->exists();
+
+        return $conHistorial ? 'Este producto ya tiene historial (materiales, costos o pedidos sin atender): desactívalo.' : null;
+    }
+
+    protected function borrarDependientes(): void
+    {
+        $this->skus()->withoutGlobalScopes()->get()->each->delete();
     }
 }

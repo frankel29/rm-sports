@@ -2,13 +2,13 @@
 
 namespace App\Domain\Inventario\Services;
 
-use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Sku;
 use App\Domain\Inventario\Enums\TipoMovimientoInventario;
 use App\Domain\Inventario\Models\MovimientoInventario;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
@@ -26,8 +26,9 @@ class InventarioService
         string $origen = 'CAPTURA',
         ?string $nota = null,
     ): MovimientoInventario {
-        if ($tipo === TipoMovimientoInventario::INVENTARIO_INICIAL && $this->tieneInventarioInicial($sku)) {
-            throw new InvalidArgumentException("El SKU {$sku->codigo} ya tiene inventario inicial; corrige con un ajuste.");
+        if ($tipo === TipoMovimientoInventario::INVENTARIO_INICIAL && $this->tieneInventarioInicial($sku, $ubicacion)) {
+            $donde = $ubicacion ? " en {$ubicacion}" : '';
+            throw new InvalidArgumentException("El SKU {$sku->codigo} ya tiene inventario inicial{$donde}; corrige con un ajuste.");
         }
 
         return MovimientoInventario::create([
@@ -44,51 +45,6 @@ class InventarioService
             'user_id' => $user->id,
             'nota' => $nota,
         ]);
-    }
-
-    /**
-     * Registra una salida por cada componente del kit (misma referencia para las
-     * tres). $tallaPorComponente mapea modelo_id => talla_id elegida al vender.
-     *
-     * @param  array<int, int>  $tallaPorComponente
-     * @return Collection<int, MovimientoInventario>
-     */
-    public function registrarSalidaKit(
-        Kit $kit,
-        array $tallaPorComponente,
-        TipoMovimientoInventario $tipo,
-        CarbonInterface $fechaHecho,
-        User $user,
-        ?Model $referencia = null,
-        string $origen = 'CAPTURA',
-        ?string $nota = null,
-    ): Collection {
-        $componentes = $kit->componentes()->get();
-
-        $faltantes = $componentes->pluck('modelo_id')->diff(array_keys($tallaPorComponente));
-        if ($faltantes->isNotEmpty()) {
-            throw new InvalidArgumentException('Falta indicar la talla para todos los componentes del kit.');
-        }
-
-        return $componentes->map(function ($componente) use ($tallaPorComponente, $tipo, $fechaHecho, $user, $referencia, $origen, $nota) {
-            $tallaId = $tallaPorComponente[$componente->modelo_id];
-
-            $sku = Sku::query()
-                ->where('modelo_id', $componente->modelo_id)
-                ->where('talla_id', $tallaId)
-                ->firstOrFail();
-
-            return $this->registrar(
-                sku: $sku,
-                tipo: $tipo,
-                cantidad: -1 * (float) $componente->cantidad,
-                fechaHecho: $fechaHecho,
-                user: $user,
-                referencia: $referencia,
-                origen: $origen,
-                nota: $nota,
-            );
-        });
     }
 
     public function reversar(MovimientoInventario $movimiento, User $user, ?string $nota = null): MovimientoInventario
@@ -131,33 +87,21 @@ class InventarioService
     }
 
     /**
-     * Disponibilidad del kit = mínimo, entre sus componentes, de cuántos kits
-     * completos permite el stock actual de cada componente en la talla elegida.
+     * Stock de varias tallas en una sola consulta (sku_id => cantidad). Las
+     * tallas sin movimientos no aparecen: valen 0.
      *
-     * @param  array<int, int>  $tallaPorComponente  modelo_id => talla_id
+     * @param  iterable<int, int>  $skuIds
+     * @return array<int, float>
      */
-    public function stockKit(Kit $kit, array $tallaPorComponente, ?CarbonInterface $fecha = null): float
+    public function stockPorSku(iterable $skuIds): array
     {
-        $disponibilidades = $kit->componentes()->get()->map(function ($componente) use ($tallaPorComponente, $fecha) {
-            $tallaId = $tallaPorComponente[$componente->modelo_id] ?? null;
-
-            if (! $tallaId) {
-                return 0.0;
-            }
-
-            $sku = Sku::query()
-                ->where('modelo_id', $componente->modelo_id)
-                ->where('talla_id', $tallaId)
-                ->first();
-
-            if (! $sku) {
-                return 0.0;
-            }
-
-            return floor($this->stock($sku, $fecha) / (float) $componente->cantidad);
-        });
-
-        return (float) ($disponibilidades->min() ?? 0.0);
+        return MovimientoInventario::query()
+            ->whereIn('sku_id', collect($skuIds)->all())
+            ->groupBy('sku_id')
+            ->selectRaw('sku_id, SUM(cantidad) AS total')
+            ->pluck('total', 'sku_id')
+            ->map(fn ($total) => (float) $total)
+            ->all();
     }
 
     /**
@@ -185,6 +129,47 @@ class InventarioService
         });
     }
 
+    /**
+     * El dueño contó $contado unidades. La primera vez queda como inventario
+     * inicial; después se registra solo la diferencia con lo que dice el
+     * sistema, como ajuste. Si coincide no se registra nada.
+     */
+    public function registrarConteo(Sku $sku, float $contado, User $user, ?CarbonInterface $fecha = null): ?MovimientoInventario
+    {
+        if ($contado < 0 || floor($contado) != $contado) {
+            throw new InvalidArgumentException('Lo contado debe ser un número entero, cero o más.');
+        }
+
+        $fecha ??= Carbon::today();
+
+        if (! MovimientoInventario::query()->where('sku_id', $sku->id)->exists()) {
+            return $contado > 0
+                ? $this->registrar($sku, TipoMovimientoInventario::INVENTARIO_INICIAL, $contado, $fecha, $user, nota: 'Conteo')
+                : null;
+        }
+
+        $diferencia = $contado - $this->stock($sku);
+
+        return $diferencia != 0
+            ? $this->registrar($sku, TipoMovimientoInventario::AJUSTE, $diferencia, $fecha, $user, nota: 'Conteo')
+            : null;
+    }
+
+    /**
+     * Entra mercadería nueva: lo que se terminó de confeccionar (si el
+     * producto se fabrica) o lo que llegó del proveedor (si se compra).
+     */
+    public function registrarIngreso(Sku $sku, float $cantidad, User $user, ?CarbonInterface $fecha = null): MovimientoInventario
+    {
+        if ($cantidad <= 0 || floor($cantidad) != $cantidad) {
+            throw new InvalidArgumentException('La cantidad que llegó debe ser un número entero mayor que cero.');
+        }
+
+        $tipo = $sku->modelo->esFabricado() ? TipoMovimientoInventario::PRODUCCION : TipoMovimientoInventario::COMPRA;
+
+        return $this->registrar($sku, $tipo, $cantidad, $fecha ?? Carbon::today(), $user);
+    }
+
     public function tieneStockNegativo(Sku $sku): bool
     {
         return $this->stock($sku) < 0;
@@ -192,12 +177,15 @@ class InventarioService
 
     /**
      * Un inventario inicial reversado no cuenta: permite volver a cargarlo bien.
+     * Con $ubicacion solo mira esa ubicación: el mismo SKU se cuenta una vez
+     * en LOCAL y otra en BODEGA.
      */
-    public function tieneInventarioInicial(Sku $sku): bool
+    public function tieneInventarioInicial(Sku $sku, ?string $ubicacion = null): bool
     {
         return MovimientoInventario::query()
             ->where('sku_id', $sku->id)
             ->where('tipo', TipoMovimientoInventario::INVENTARIO_INICIAL)
+            ->when($ubicacion, fn ($query) => $query->where('ubicacion', $ubicacion))
             ->whereNotIn('id', MovimientoInventario::query()->whereNotNull('movimiento_reversado_id')->select('movimiento_reversado_id'))
             ->exists();
     }

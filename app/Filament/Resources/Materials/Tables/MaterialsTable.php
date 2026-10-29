@@ -50,7 +50,7 @@ class MaterialsTable
                     ->state(fn ($record) => app(PrecioMaterialService::class)->vigente($record)?->precio)
                     ->money('USD'),
                 TextColumn::make('responsable.codigo')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->badge(),
                 IconColumn::make('activo')
                     ->label('Activo')
@@ -61,7 +61,7 @@ class MaterialsTable
                     ->label('Tipo')
                     ->options(TipoMaterial::class),
                 SelectFilter::make('responsable_id')
-                    ->label('Responsable')
+                    ->label('Línea')
                     ->options(fn () => Responsable::query()->pluck('codigo', 'id')),
             ])
             ->recordActions([

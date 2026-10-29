@@ -11,14 +11,14 @@ it('carga todas las páginas de listado del panel para un administrador', functi
         ->get($ruta)
         ->assertSuccessful();
 })->with([
-    '/admin',
+    '/admin/inventario',
     '/admin/responsables',
     '/admin/colegios',
     '/admin/prendas',
     '/admin/tallas',
-    '/admin/modelos',
+    '/admin/productos',
     '/admin/skus',
-    '/admin/kits',
+    '/admin/conjuntos',
     '/admin/configuracion-ivas',
     '/admin/proveedors',
     '/admin/materials',
@@ -30,9 +30,9 @@ it('carga todas las páginas de listado del panel para un administrador', functi
     '/admin/colegios/create',
     '/admin/prendas/create',
     '/admin/tallas/create',
-    '/admin/modelos/create',
+    '/admin/productos/create',
     '/admin/skus/create',
-    '/admin/kits/create',
+    '/admin/conjuntos/create',
     '/admin/configuracion-ivas/create',
     '/admin/proveedors/create',
     '/admin/materials/create',
@@ -41,28 +41,28 @@ it('carga todas las páginas de listado del panel para un administrador', functi
     '/admin/users/create',
 ]);
 
-it('bloquea la importación masiva y la gestión de usuarios a roles que no son ADMIN', function (string $ruta) {
+it('el vendedor no entra a la importación masiva ni a usuarios: vuelve a vender', function (string $ruta) {
     $vendedor = User::factory()->conRol(RolUsuario::VENDEDOR)->create();
 
     $this->actingAs($vendedor)
         ->get($ruta)
-        ->assertForbidden();
+        ->assertRedirect('/vender');
 })->with([
     '/admin/importar-plantilla',
     '/admin/users',
 ]);
 
-it('vendedor y taller no entran al backoffice (usarán el POS y el registro de lotes)', function (RolUsuario $rol) {
-    $usuario = User::factory()->conRol($rol)->create();
+it('el taller no entra al backoffice (usará el registro de lotes)', function () {
+    $usuario = User::factory()->conRol(RolUsuario::TALLER)->create();
 
-    $this->actingAs($usuario)->get('/admin')->assertForbidden();
-})->with([RolUsuario::VENDEDOR, RolUsuario::TALLER]);
+    $this->actingAs($usuario)->get('/admin/inventario')->assertForbidden();
+});
 
 it('un administrador de línea sí entra al backoffice', function () {
     $gl = Responsable::query()->create(['codigo' => 'GL', 'nombre' => 'GL']);
     $adminGl = User::factory()->conRol(RolUsuario::ADMIN)->create(['responsable_id' => $gl->id]);
 
-    $this->actingAs($adminGl)->get('/admin/modelos')->assertSuccessful();
+    $this->actingAs($adminGl)->get('/admin/productos')->assertSuccessful();
 });
 
 it('bloquea la gestión de usuarios a un administrador de línea (no general)', function () {

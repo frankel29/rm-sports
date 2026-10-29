@@ -4,6 +4,7 @@ namespace App\Domain\Catalogo\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class KitComponente extends Model
 {
@@ -28,5 +29,15 @@ class KitComponente extends Model
     public function modelo(): BelongsTo
     {
         return $this->belongsTo(Modelo::class);
+    }
+
+    /**
+     * Precio fijo de esta pieza cuando se vende dentro del conjunto (ej. las
+     * medias de GL valen $1,50 dentro del interior aunque sueltas valgan $2).
+     * Lo que recibe la línea de la pieza; la línea dueña se queda con el resto.
+     */
+    public function preciosVenta(): MorphMany
+    {
+        return $this->morphMany(PrecioVenta::class, 'vendible');
     }
 }

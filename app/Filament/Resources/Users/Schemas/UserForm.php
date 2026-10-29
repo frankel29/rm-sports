@@ -6,6 +6,7 @@ use App\Enums\RolUsuario;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rules\Password;
 
 class UserForm
 {
@@ -19,14 +20,16 @@ class UserForm
                 TextInput::make('email')
                     ->label('Correo')
                     ->email()
+                    ->unique(ignoreRecord: true)
                     ->required(),
                 TextInput::make('password')
                     ->label('Contraseña')
                     ->password()
                     ->revealable()
+                    ->rule(Password::defaults())
                     ->required(fn (string $operation) => $operation === 'create')
                     ->dehydrated(fn ($state) => filled($state))
-                    ->helperText('Deje en blanco para no cambiar la contraseña.'),
+                    ->helperText('Mínimo 8 caracteres, con letras y números. Al editar, déjela en blanco para no cambiarla.'),
                 Select::make('rol')
                     ->label('Rol')
                     ->options(RolUsuario::class)
