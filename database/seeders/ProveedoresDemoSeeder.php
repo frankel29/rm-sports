@@ -4,10 +4,13 @@ namespace Database\Seeders;
 
 use App\Domain\Catalogo\Models\Responsable;
 use App\Domain\Materiales\Models\Proveedor;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 
 class ProveedoresDemoSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     public function run(): void
     {
         $rm = Responsable::query()->where('codigo', 'RM')->firstOrFail();

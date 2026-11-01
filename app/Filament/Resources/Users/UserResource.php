@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Enums\EstadoCuenta;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
@@ -32,6 +33,21 @@ class UserResource extends Resource
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->esAdminGeneral();
+    }
+
+    /**
+     * Cuántas cuentas esperan aprobación (solo las que ya confirmaron el correo).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        $pendientes = User::query()->where('estado', EstadoCuenta::PENDIENTE)->whereNotNull('email_verified_at')->count();
+
+        return $pendientes ? (string) $pendientes : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
     }
 
     public static function form(Schema $schema): Schema

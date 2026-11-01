@@ -17,11 +17,14 @@ use App\Domain\Catalogo\Services\ConfiguracionIvaService;
 use App\Domain\Catalogo\Services\PrecioVentaService;
 use App\Domain\Catalogo\Services\SkuGeneratorService;
 use App\Domain\Materiales\Models\Proveedor;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
 class CatalogoDemoSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     public function __construct(
         private readonly SkuGeneratorService $skuGeneratorService,
         private readonly PrecioVentaService $precioVentaService,

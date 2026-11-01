@@ -27,6 +27,16 @@ class ImportarPlantilla extends Page
 
     protected static ?string $title = 'Importar hoja de precios';
 
+    /**
+     * Fuera del menú: todo se carga desde la plataforma (Productos,
+     * Conjuntos, Precios, Conteo inicial). Se conserva por si vuelve a hacer
+     * falta; el administrador general la abre en /admin/importar-plantilla.
+     */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->esAdminGeneral();

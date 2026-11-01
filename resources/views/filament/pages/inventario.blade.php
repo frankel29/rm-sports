@@ -24,7 +24,7 @@
                     @forelse ($this->colegios as $colegio)
                         <button type="button" class="pos-boton" wire:click="elegirColegio({{ $colegio->id }})" wire:key="colegio-{{ $colegio->id }}">{{ $colegio->nombre }}</button>
                     @empty
-                        <div class="pos-vacio">Todavía no hay colegios con productos. Carga la hoja de precios en Herramientas → Importar plantilla.</div>
+                        <div class="pos-vacio">Todavía no hay colegios con productos. Créalos en Colegios y Productos.</div>
                     @endforelse
                 </div>
             @endif
@@ -36,7 +36,7 @@
                 @foreach ($this->productos as $producto)
                     <div class="pos-tarjeta" wire:key="ver-{{ $producto['id'] }}">
                         <div class="titulo">
-                            <span>{{ $producto['nombre'] }} <span class="pos-etiqueta">{{ $producto['linea'] }}</span></span>
+                            <span>{{ $producto['nombre'] }} <span class="pos-etiqueta">{{ $producto['linea'] }}</span>@if ($producto['es_conjunto']) <span class="sub">conjunto</span>@endif</span>
                             <span>{{ Formato::cantidad($producto['total']) }} en total</span>
                         </div>
                         <div class="pos-chips">

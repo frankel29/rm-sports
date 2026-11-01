@@ -78,6 +78,7 @@ class Inventario extends Page
 
         $modelos = Modelo::query()
             ->with(['prenda', 'responsable', 'skus' => fn ($q) => $q->where('activo', true)->with('talla')])
+            ->withCount('partes')
             ->where('colegio_id', $this->colegio->id)
             ->where('activo', true)
             ->get();
@@ -101,6 +102,7 @@ class Inventario extends Page
                     'nombre' => $modelo->prenda->nombre,
                     'linea' => $modelo->responsable->codigo,
                     'se_fabrica' => $modelo->esFabricado(),
+                    'es_conjunto' => $modelo->partes_count > 0,
                     'total' => array_sum(array_column($tallas, 'quedan')),
                     'tallas' => $tallas,
                 ];

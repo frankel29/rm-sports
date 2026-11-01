@@ -7,11 +7,14 @@ use App\Domain\Catalogo\Models\Responsable;
 use App\Domain\Costeo\Enums\FormaPago;
 use App\Domain\Costeo\Models\GastoMensual;
 use App\Domain\Costeo\Models\TarifaManoObra;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
 class CosteoDemoSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     public function run(): void
     {
         $rm = Responsable::query()->where('codigo', 'RM')->firstOrFail();

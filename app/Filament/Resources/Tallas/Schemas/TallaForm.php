@@ -14,12 +14,14 @@ class TallaForm
         return $schema
             ->components([
                 TextInput::make('codigo')
-                    ->label('Código')
-                    ->required(),
+                    ->label('Talla')
+                    ->required()
+                    ->helperText('La comparten todos los productos que la usan: si la cambias, cambia en todos.'),
                 TextInput::make('orden')
                     ->label('Orden')
                     ->required()
-                    ->numeric(),
+                    ->numeric()
+                    ->helperText('Solo para mostrarlas de menor a mayor. Para tallas de un número, el mismo número (talla 40 = 40).'),
                 Select::make('tipo')
                     ->label('Tipo')
                     ->options(TipoTalla::class)

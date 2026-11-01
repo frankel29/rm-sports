@@ -32,6 +32,7 @@ class Modelo extends Model
         'responsable_id',
         'talla_desde_id',
         'talla_hasta_id',
+        'talla_paso',
         'activo',
         'revision',
         'notas',
@@ -59,6 +60,7 @@ class Modelo extends Model
             'genero' => Genero::class,
             'tipo_abastecimiento' => TipoAbastecimiento::class,
             'activo' => 'boolean',
+            'talla_paso' => 'integer',
         ];
     }
 

@@ -3,9 +3,11 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\Entrar;
+use App\Filament\Auth\MiPerfil;
 use App\Filament\Pages\Inventario;
 use App\Http\Middleware\AutenticarAdministracion;
 use Filament\Actions\Action;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -30,6 +32,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Entrar::class)
+            ->profile(MiPerfil::class)
+            // Código por correo para el administrador general (ver User::hasEmailAuthentication).
+            ->multiFactorAuthentication([EmailAuthentication::make()])
             ->userMenuItems([
                 Action::make('vender')
                     ->label('Ir a la pantalla de venta')

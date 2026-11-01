@@ -7,6 +7,8 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
+beforeEach(fn () => config(['cuentas.dos_pasos_admin_general' => false]));
+
 function entrarComo(User $usuario, string $panel)
 {
     Filament::setCurrentPanel(Filament::getPanel($panel));
@@ -73,11 +75,11 @@ it('envía cabeceras de seguridad en todas las páginas', function () {
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 });
 
-it('no acepta contraseñas débiles ni correos repetidos al crear usuarios', function () {
+it('no acepta correos repetidos al crear usuarios', function () {
     $this->actingAs(User::factory()->conRol(RolUsuario::ADMIN)->create(['email' => 'ya@existe.test']));
 
     Livewire::test(CreateUser::class)
-        ->fillForm(['name' => 'Prima', 'email' => 'ya@existe.test', 'password' => '1234', 'rol' => 'VENDEDOR'])
+        ->fillForm(['name' => 'Prima', 'email' => 'ya@existe.test', 'roles' => ['VENDEDOR']])
         ->call('create')
-        ->assertHasFormErrors(['email' => 'unique', 'password']);
+        ->assertHasFormErrors(['email' => 'unique']);
 });

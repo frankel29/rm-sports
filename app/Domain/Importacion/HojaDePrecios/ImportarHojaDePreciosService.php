@@ -5,7 +5,6 @@ namespace App\Domain\Importacion\HojaDePrecios;
 use App\Domain\Catalogo\Enums\CategoriaPrenda;
 use App\Domain\Catalogo\Enums\Genero;
 use App\Domain\Catalogo\Enums\TipoAbastecimiento;
-use App\Domain\Catalogo\Enums\TipoTalla;
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\KitComponente;
@@ -15,6 +14,7 @@ use App\Domain\Catalogo\Models\Responsable;
 use App\Domain\Catalogo\Models\Sku;
 use App\Domain\Catalogo\Models\Talla;
 use App\Domain\Catalogo\Services\PrecioVentaService;
+use App\Domain\Catalogo\Services\SkuGeneratorService;
 use App\Domain\Importacion\DTO\ImportacionResultado;
 use App\Domain\Importacion\Support\ConvierteCeldas;
 use App\Domain\Inventario\Enums\TipoMovimientoInventario;
@@ -372,19 +372,7 @@ class ImportarHojaDePreciosService
 
     private function talla(string $codigo): Talla
     {
-        $existente = Talla::query()->where('codigo', $codigo)->first();
-        if ($existente) {
-            return $existente;
-        }
-
-        // Números y rangos (4-6) se ordenan por su valor; letras (S, M, L) después.
-        $numerica = preg_match('/^(\d+)(-\d+)?$/', $codigo, $partes) === 1;
-
-        return Talla::query()->create([
-            'codigo' => $codigo,
-            'orden' => $numerica ? (int) $partes[1] : 1000 + Talla::query()->count(),
-            'tipo' => $numerica ? TipoTalla::NUMERICA : TipoTalla::LETRA,
-        ]);
+        return app(SkuGeneratorService::class)->talla($codigo);
     }
 
     private function registrarPrecio(Sku|Kit|KitComponente $vendible, float $precio, CarbonInterface $desde, Responsable $responsable, ?Talla $talla = null): void

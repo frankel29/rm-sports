@@ -7,6 +7,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -27,6 +28,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Password::defaults(fn () => Password::min(8)->letters()->numbers());
+
+        // En producción no se puede borrar la base con un comando
+        // (migrate:fresh, migrate:reset, migrate:refresh, db:wipe).
+        DB::prohibitDestructiveCommands($this->app->isProduction());
 
         // Lo que ya se usó no se borra (ver SeBorraSoloSinUso): se explica por qué.
         DeleteAction::configureUsing(fn (DeleteAction $action) => $action->failureNotificationTitle(

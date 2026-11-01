@@ -116,9 +116,10 @@ sistema los genera.
 
 ## 9. Decisiones confirmadas
 
-- Exterior: es **un producto** (chompa y pantalón en la misma funda, se
-  cuenta "3 exteriores talla 34"). Vender solo una parte es la excepción
-  (ver sección 4). Confirmado el 27/10/2026.
+- Exterior y terno caqui: son **conjuntos en una funda** (se cuenta "3
+  exteriores talla 34"). Interior y terno jean son **conjuntos en fundas
+  separadas** (se cuenta cada pieza). Vender una sola pieza del exterior es
+  la excepción (ver sección 4). Confirmado el 27-28/10/2026.
 - Terno jean: chompa y pantalón en fundas separadas, así que es un conjunto.
 - Descuento y aumento: por producto. En conjuntos mixtos, GL recibe siempre su
   parte fija y la línea dueña absorbe el descuento o el aumento.

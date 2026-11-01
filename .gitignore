@@ -31,3 +31,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+# Archivos de trabajo con Claude Code (instrucciones y configuración local).
+/.claude/
+CLAUDE.md
+CLAUDE.local.md
+/docs/prompt-inicial-claude-code.md

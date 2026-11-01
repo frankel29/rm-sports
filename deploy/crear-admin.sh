@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Crea un administrador GENERAL (sin línea asignada) en producción.
-# Los admins de RM y GL se crean después desde el panel (Configuración → Usuarios).
+# Las demás cuentas se crean después desde el panel (Configuración → Usuarios)
+# o las piden las personas con "Crear cuenta" y el administrador las aprueba.
 # La contraseña se escribe aquí y nunca queda en el historial ni en archivos.
+# Al entrar le llegará un código al correo (verificación en dos pasos): usa
+# un correo real al que tengas acceso.
 set -euo pipefail
 cd /opt/rm-sports
 
@@ -16,11 +19,12 @@ read -r -s -p "Repite la contraseña: " P2; echo
 docker compose -f docker-compose.prod.yml exec -T \
   -e XDG_CONFIG_HOME=/tmp -e NOMBRE="$NOMBRE" -e CORREO="$CORREO" -e P="$P" \
   app php artisan tinker --execute='
-    $u = App\Models\User::create([
+    $u = new App\Models\User([
         "name" => getenv("NOMBRE"),
-        "email" => getenv("CORREO"),
+        "email" => strtolower(trim(getenv("CORREO"))),
         "password" => getenv("P"),
-        "rol" => "ADMIN",
+        "roles" => ["ADMIN"],
     ]);
+    $u->forceFill(["estado" => "ACTIVA", "email_verified_at" => now()])->save();
     echo "Administrador general creado: {$u->email}" . PHP_EOL;
   '

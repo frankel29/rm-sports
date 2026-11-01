@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\EstadoCuenta;
 use App\Enums\RolUsuario;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -30,15 +31,35 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'rol' => RolUsuario::VENDEDOR,
+            'estado' => EstadoCuenta::ACTIVA,
+            'roles' => [RolUsuario::VENDEDOR],
             'remember_token' => Str::random(10),
         ];
     }
 
-    public function conRol(RolUsuario $rol): static
+    public function conRol(RolUsuario ...$roles): static
     {
         return $this->state(fn (array $attributes) => [
-            'rol' => $rol,
+            'roles' => $roles,
+        ]);
+    }
+
+    /**
+     * Se registró sola y espera aprobación (sin roles).
+     */
+    public function pendiente(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'estado' => EstadoCuenta::PENDIENTE,
+            'roles' => [],
+        ]);
+    }
+
+    public function inactiva(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'estado' => EstadoCuenta::INACTIVA,
+            'desactivado_en' => now(),
         ]);
     }
 

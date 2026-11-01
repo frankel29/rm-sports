@@ -11,11 +11,14 @@ use App\Domain\Inventario\Services\InventarioMaterialService;
 use App\Domain\Inventario\Services\InventarioService;
 use App\Domain\Materiales\Models\Material;
 use App\Models\User;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
 class InventarioInicialDemoSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     public function __construct(
         private readonly InventarioService $inventarioService,
         private readonly InventarioMaterialService $inventarioMaterialService,

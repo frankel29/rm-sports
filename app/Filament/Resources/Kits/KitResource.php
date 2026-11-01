@@ -29,11 +29,13 @@ class KitResource extends Resource
 
     protected static UnitEnum|string|null $navigationGroup = null;
 
-    protected static ?int $navigationSort = 2;
+    // En el menú está la pantalla Conjuntos (App\Filament\Pages\Conjuntos), que
+    // muestra estos (en fundas separadas) junto con los de una funda.
+    protected static bool $shouldRegisterNavigation = false;
 
-    protected static ?string $slug = 'conjuntos';
+    protected static ?string $slug = 'conjuntos/en-fundas-separadas';
 
-    protected static ?string $modelLabel = 'conjunto';
+    protected static ?string $modelLabel = 'conjunto en fundas separadas';
 
     protected static ?string $pluralModelLabel = 'conjuntos';
 

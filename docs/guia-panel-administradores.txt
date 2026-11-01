@@ -6,36 +6,42 @@ Antes de empezar
 
 Todos entran por la misma dirección, con su correo y contraseña. El sistema lleva a cada uno a su lugar: los administradores a la administración y los vendedores a la pantalla de venta. Un administrador también puede vender: menú de su usuario (arriba a la derecha) → "Ir a la pantalla de venta".
 
+Cuentas: cada persona tiene la suya (así se sabe quién registró cada venta). Hay dos formas de crearla:
+- La persona toca "Crear cuenta" en el ingreso, confirma su correo y espera; al administrador general le llega un aviso y la aprueba en Configuración → Usuarios → Pendientes.
+- El administrador general la crea en Configuración → Usuarios → Nueva cuenta; a la persona le llega un correo para elegir su contraseña (vale 72 horas; "Reenviar correo" si se venció).
+Nadie conoce la contraseña de otro. Si alguien la olvida: "¿Olvidaste tu contraseña?" en el ingreso. Cada uno cambia su nombre y contraseña en el menú de su usuario → Mi perfil. El administrador general, al entrar, recibe además un código en su correo.
+
 Nadie escribe códigos: el sistema los arma solo (Hermano Miguel = UEHM, su exterior talla 34 = UEHM-EXTERIOR-34).
 
 Las cuatro palabras del sistema
 
 - Colegio: Hermano Miguel.
-- Producto: lo que se guarda junto en una funda o vitrina, por colegio (Exterior del Hermano Miguel, Camiseta, Medias, Saco de lana). El exterior es UN producto aunque traiga chompa y pantalón.
+- Producto: lo que se vende, por colegio (Exterior del Hermano Miguel, Camiseta, Medias, Saco de lana).
 - Talla: cada talla de un producto, con su precio y cuántos quedan.
-- Conjunto: productos que se venden juntos pero se guardan por separado (Interior = camiseta + pantaloneta + medias). No tiene cantidad propia: al venderlo sale una unidad de cada producto.
+- Conjunto: piezas que se venden juntas. Hay dos tipos:
+  - En una funda (exterior, terno caqui): se cuenta el conjunto completo ("3 exteriores talla 34"). Si se vende una sola pieza, las otras quedan sueltas.
+  - En fundas separadas (interior, terno jean): se cuenta cada pieza; al vender el conjunto sale una de cada una.
 
 Pantallas del día a día (arriba en el menú)
 
 | Pantalla | Para qué |
 | Inventario | Cuánto hay: por colegio, cada producto con sus tallas; en rojo lo que se vendió sin estar registrado. Contar: escribes lo que contaste y el sistema corrige la diferencia (las tallas vacías no cambian). Llegó mercadería: lo que se terminó de confeccionar o llegó del proveedor; se suma a lo que hay |
-| Productos | Cada producto de cada colegio. Al abrirlo, la pestaña Tallas muestra precio, cuántos quedan e Historial de entradas y salidas. Botones Precios (todas las tallas de una vez) y Conteo inicial. En el exterior y el terno caqui, la pestaña Partes dice de qué piezas está hecho (ver abajo) |
-| Conjuntos | Colegio, nombre (Interior), línea y sus productos. Su precio por talla en la pestaña Precios de venta; la parte fija de la otra línea (las medias de GL a $1,50) en Precio dentro del conjunto |
+| Productos | Cada producto de cada colegio. Al abrirlo, la pestaña Tallas muestra precio, cuántos quedan e Historial de entradas y salidas. Botones Precios (todas las tallas de una vez) y Conteo inicial. Los conjuntos en una funda (exterior) no salen aquí: se abren desde Conjuntos. Al crear un producto: Talla desde, Talla hasta y "De cuánto en cuánto" (exteriores de 2 en 2: 28, 30… 44; sacos de 5 en 5: 40, 45… 75), así cada producto tiene solo sus tallas |
+| Conjuntos | Todos los conjuntos por colegio, de los dos tipos. "Nuevo conjunto" pregunta primero si todo va en una funda. En una funda: eliges el producto (Exterior) y sus piezas (Chompa, Pantalón). En fundas separadas: nombre, línea, piezas, su precio por talla y la parte fija de la otra línea (las medias de GL a $1,50). Al abrir un conjunto en una funda tienes sus botones Precios y Conteo inicial, sus tallas y sus piezas. Arriba se filtra por colegio. Un administrador de línea también ve los conjuntos de la otra línea que llevan piezas suyas (ej. GL ve el interior de RM por las medias), pero solo los abre la línea dueña |
 | Colegios | Solo el nombre: el código se arma solo mientras escribes (UE + iniciales) |
-| Importar hoja de precios | Carga de una vez colegios, productos, tallas, precios, cantidades y conjuntos desde el Excel de la familia (docs/plantilla_hoja_de_precios.xlsx). Primero Previsualizar, luego Confirmar |
 
 Configuración (plegada, la usa el administrador general)
 
 | Pantalla | Para qué |
 | IVA | El porcentaje vigente y desde cuándo rige |
-| Tipos de prenda | Se crean solos al cargar la hoja de precios (Exterior, Camiseta…) |
+| Tipos de prenda | Exterior, Camiseta, Saco de lana… Se pueden crear también al crear un producto |
 | Líneas (RM / GL) | Las líneas de negocio. No se borran |
-| Tallas | Las tallas que existen y su orden (28 antes que 30). Se crean solas al cargar la hoja |
-| Usuarios | Nombre, correo, contraseña (mínimo 8, con letras y números), rol (Administrador o Vendedor) y línea (vacía = administrador general, ve todo) |
+| Tallas | Las tallas que existen y su orden (28 antes que 30). Se crean solas con "De cuánto en cuánto" |
+| Usuarios | Pestañas Activas, Pendientes e Inactivas. "Nueva cuenta": nombre, correo, roles (puede tener varios: Administrador, Vendedor, Taller) y línea (vacía = administrador general, ve todo). No se escribe contraseña: a la persona le llega un correo para elegirla. En Pendientes: Aprobar (eliges roles y línea) o Rechazar. Para quitar el acceso: Desactivar (se conservan sus ventas) |
 
 Costos (plegada)
 
-Materiales, proveedores, gastos mensuales y tarifas de mano de obra. Se cargan aquí o con la plantilla técnica (docs/plantilla_datos_iniciales.xlsx), que ya solo sirve para esto.
+Materiales, proveedores, gastos mensuales y tarifas de mano de obra. Se cargan aquí.
 
 Reglas rápidas
 
@@ -44,15 +50,17 @@ Reglas rápidas
 - Lo que ya tiene ventas o inventario no se borra: se desactiva (interruptor "Activo"). Si intentas borrarlo, el sistema te dice por qué no.
 - Un administrador de línea solo ve y guarda lo de su línea. En la pantalla de venta todos venden RM y GL juntos.
 
-Vender solo una parte (exterior, terno caqui)
+Vender una sola pieza de un conjunto en una funda (exterior, terno caqui)
 
-1. Crea cada parte como producto del colegio, con su precio suelto por talla (Chompa, Pantalón). Puede ir en la hoja de precios con cantidad 0.
-2. Abre el Exterior → pestaña Partes → Agregar parte (Chompa, luego Pantalón). El exterior conserva su propio precio.
+1. Crea cada parte como producto del colegio, con su precio suelto por talla (Chompa, Pantalón).
+2. Conjuntos → Nuevo conjunto → "Sí, todo va en una funda" → colegio, Exterior y sus piezas (Chompa y Pantalón). El exterior conserva su propio precio.
 3. En la venta: Exterior → "Vender solo una parte" → "Solo chompa" → talla. Sale 1 exterior, se cobra la chompa y el pantalón queda suelto. Si alguien pide directamente "Chompa" y no hay sueltas, el sistema la saca sola de un exterior.
 4. Inventario → Cuánto hay → "Piezas sin su par" muestra lo que quedó suelto. Cuando se confecciona la pieza que falta, "Armar exterior" usa la suelta y suma 1 exterior completo.
 
 Paso a paso: un colegio nuevo
 
-1. Llena su hoja en el Excel de la hoja de precios (línea, producto, talla, precio y cantidad que hay) y sus conjuntos en la pestaña Conjuntos.
-2. Importar hoja de precios → Previsualizar → si no hay errores, Confirmar.
-3. Revisa en Inventario → Cuánto hay que las cantidades estén bien.
+1. Colegios → nuevo: solo el nombre.
+2. Productos → nuevo, uno por cada producto de su hoja de precios: colegio, tipo de prenda, línea, Talla desde / hasta y "De cuánto en cuánto". Se crean sus tallas.
+3. En cada producto: Precios (todas las tallas de una vez) y Conteo inicial (cuántos hay).
+4. Conjuntos → Nuevo conjunto para el exterior (en una funda) y el interior (en fundas separadas).
+5. Revisa en Inventario → Cuánto hay que las cantidades estén bien.

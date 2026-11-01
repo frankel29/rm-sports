@@ -1,6 +1,7 @@
 .git
 .github
 .claude
+CLAUDE.md
 .idea
 .vscode
 .env

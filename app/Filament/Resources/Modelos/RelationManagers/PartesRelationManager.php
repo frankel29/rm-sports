@@ -23,9 +23,9 @@ class PartesRelationManager extends RelationManager
 {
     protected static string $relationship = 'partes';
 
-    protected static ?string $title = 'Partes';
+    protected static ?string $title = 'Piezas del conjunto';
 
-    protected static ?string $modelLabel = 'parte';
+    protected static ?string $modelLabel = 'pieza';
 
     public function form(Schema $schema): Schema
     {
@@ -35,8 +35,8 @@ class PartesRelationManager extends RelationManager
         return $schema
             ->components([
                 Select::make('parte_modelo_id')
-                    ->label('Parte')
-                    ->helperText('Otro producto del mismo colegio, con su precio cuando se vende solo (ej. Chompa). Si no existe, créalo primero en Productos.')
+                    ->label('Pieza')
+                    ->helperText('Otro producto del mismo colegio, con su precio cuando se vende sola (ej. Chompa). Si no existe, créalo primero en Productos.')
                     ->options(fn () => Modelo::query()
                         ->with('prenda')
                         ->where('colegio_id', $producto->colegio_id)
@@ -45,7 +45,7 @@ class PartesRelationManager extends RelationManager
                         ->get()
                         ->mapWithKeys(fn (Modelo $m) => [$m->id => $m->prenda->nombre]))
                     ->unique(table: 'modelo_partes', modifyRuleUsing: fn (Unique $rule) => $rule->where('modelo_id', $producto->id))
-                    ->validationMessages(['unique' => 'Esa parte ya está agregada.'])
+                    ->validationMessages(['unique' => 'Esa pieza ya está agregada.'])
                     ->required(),
             ]);
     }
@@ -53,20 +53,20 @@ class PartesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->description('Para vender solo una parte: sale el producto completo y las otras partes quedan sueltas en inventario.')
+            ->description('Conjunto en una funda: se cuenta completo. Si se vende solo una pieza, sale el conjunto y las otras piezas quedan sueltas en inventario.')
             ->modifyQueryUsing(fn (Builder $query) => $query->with('parte.prenda'))
             ->columns([
                 TextColumn::make('parte.prenda.nombre')
-                    ->label('Parte'),
+                    ->label('Pieza'),
             ])
             ->headerActions([
-                CreateAction::make()->label('Agregar parte'),
+                CreateAction::make()->label('Agregar pieza'),
             ])
             ->recordActions([
                 DeleteAction::make()->label('Quitar'),
             ])
-            ->emptyStateHeading('Sin partes')
-            ->emptyStateDescription('Agrégalas solo si este producto se guarda junto y a veces se vende una parte sola (exterior, terno caqui).');
+            ->emptyStateHeading('No es un conjunto')
+            ->emptyStateDescription('Agrega piezas solo si este producto es un conjunto que se guarda en una funda (exterior, terno caqui).');
     }
 
     /**

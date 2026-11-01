@@ -77,7 +77,7 @@ class ModeloForm
                     ->searchable()
                     ->preload()
                     ->createOptionForm(self::formularioTalla())
-                    ->helperText('Al guardar se crean todas las tallas del rango.')
+                    ->helperText('Al guardar se crean las tallas del rango.')
                     ->rule(fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
                         $desde = Talla::query()->find($get('talla_desde_id'));
                         $hasta = Talla::query()->find($value);
@@ -86,6 +86,7 @@ class ModeloForm
                             $fail("La talla hasta ({$hasta->codigo}) va antes que la talla desde ({$desde->codigo}).");
                         }
                     }),
+                self::campoDeCuantoEnCuanto(),
                 Toggle::make('activo')
                     ->label('Activo')
                     ->default(true),
@@ -97,12 +98,44 @@ class ModeloForm
             ]);
     }
 
+    /**
+     * Exteriores de 2 en 2 (28, 30… 44), sacos de 5 en 5 (40, 45… 75). Así
+     * el rango no toma las tallas de otros productos que caen en medio.
+     */
+    public static function campoDeCuantoEnCuanto(string $desde = 'talla_desde_id', string $hasta = 'talla_hasta_id'): Select
+    {
+        return Select::make('talla_paso')
+            ->label('De cuánto en cuánto')
+            ->options([
+                1 => 'De 1 en 1',
+                2 => 'De 2 en 2 (28, 30, 32…)',
+                5 => 'De 5 en 5 (40, 45, 50…)',
+            ])
+            ->placeholder('Todas las tallas que existen en el rango')
+            ->helperText('Solo con tallas de un número. Para 4-6, 6-8 o S, M, L, déjalo vacío.')
+            ->rule(fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get, $desde, $hasta) {
+                if (! $value) {
+                    return;
+                }
+
+                foreach ([$get($desde), $get($hasta)] as $id) {
+                    $talla = Talla::query()->find($id);
+
+                    if ($talla && ! ctype_digit($talla->codigo)) {
+                        $fail("La talla {$talla->codigo} no es un número: deja vacío \"De cuánto en cuánto\".");
+
+                        return;
+                    }
+                }
+            });
+    }
+
     private static function formularioTalla(): array
     {
         return [
             TextInput::make('codigo')->label('Código')->required()->unique('tallas', 'codigo'),
             TextInput::make('orden')->label('Orden')->numeric()->required()
-                ->helperText('Posición en la secuencia de tallas: 28 = 1, 30 = 2…'),
+                ->helperText('Para tallas de un número, el mismo número (talla 75 = 75).'),
             Select::make('tipo')->label('Tipo')->options(TipoTalla::class)->required(),
         ];
     }

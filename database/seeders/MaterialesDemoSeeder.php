@@ -12,11 +12,14 @@ use App\Domain\Materiales\Models\Proveedor;
 use App\Domain\Materiales\Services\BomService;
 use App\Domain\Materiales\Services\CostoCompraService;
 use App\Domain\Materiales\Services\PrecioMaterialService;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
 class MaterialesDemoSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     public function __construct(
         private readonly PrecioMaterialService $precioMaterialService,
         private readonly BomService $bomService,

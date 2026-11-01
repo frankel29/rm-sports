@@ -2,9 +2,13 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\CrearCuenta;
 use App\Filament\Auth\Entrar;
+use App\Filament\Auth\MiPerfil;
+use App\Filament\Auth\OlvideContrasena;
 use App\Filament\Vender\Pages\Vender;
 use Filament\Actions\Action;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -32,6 +36,14 @@ class VenderPanelProvider extends PanelProvider
             ->id('vender')
             ->path('vender')
             ->login(Entrar::class)
+            // Crear cuenta y "¿Olvidaste tu contraseña?" viven en este ingreso,
+            // que es la entrada general ("/" lleva aquí).
+            ->registration(CrearCuenta::class)
+            ->passwordReset(OlvideContrasena::class)
+            ->profile(MiPerfil::class)
+            // Mismo segundo paso que en la administración: el administrador
+            // general también puede entrar por aquí.
+            ->multiFactorAuthentication([EmailAuthentication::make()])
             ->brandName('RM Sports')
             ->colors([
                 'primary' => Color::Amber,

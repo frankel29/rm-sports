@@ -32,7 +32,7 @@ it('carga todas las páginas de listado del panel para un administrador', functi
     '/admin/tallas/create',
     '/admin/productos/create',
     '/admin/skus/create',
-    '/admin/conjuntos/create',
+    '/admin/conjuntos/en-fundas-separadas/create',
     '/admin/configuracion-ivas/create',
     '/admin/proveedors/create',
     '/admin/materials/create',
@@ -72,4 +72,11 @@ it('bloquea la gestión de usuarios a un administrador de línea (no general)', 
     $this->actingAs($adminDeLinea)
         ->get('/admin/users')
         ->assertForbidden();
+});
+
+it('la importación de Excel ya no está en el menú, pero se conserva', function () {
+    $this->actingAs(User::factory()->conRol(RolUsuario::ADMIN)->create());
+
+    $this->get('/admin/inventario')->assertSuccessful()->assertDontSee('Importar hoja de precios');
+    $this->get('/admin/importar-plantilla')->assertSuccessful();
 });

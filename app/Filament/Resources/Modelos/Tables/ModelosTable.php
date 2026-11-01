@@ -12,6 +12,7 @@ use App\Domain\Catalogo\Services\SkuGeneratorService;
 use App\Domain\Inventario\Enums\TipoMovimientoInventario;
 use App\Domain\Inventario\Enums\Ubicacion;
 use App\Domain\Inventario\Services\InventarioService;
+use App\Filament\Resources\Modelos\Schemas\ModeloForm;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -27,8 +28,10 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +42,8 @@ class ModelosTable
     public static function configure(Table $table): Table
     {
         return $table
+            // Los conjuntos en una funda (exterior) se ven en Conjuntos, no aquí.
+            ->modifyQueryUsing(fn (Builder $query) => $query->doesntHave('partes'))
             ->columns([
                 TextColumn::make('prenda.nombre')
                     ->label('Producto')
@@ -69,6 +74,11 @@ class ModelosTable
                     ->boolean(),
             ])
             ->filters([
+                SelectFilter::make('colegio_id')
+                    ->label('Colegio')
+                    ->relationship('colegio', 'nombre', fn ($query) => $query->orderBy('nombre'))
+                    ->searchable()
+                    ->preload(),
                 SelectFilter::make('responsable_id')
                     ->label('Línea')
                     ->options(fn () => Responsable::query()->pluck('codigo', 'id')),
@@ -76,6 +86,9 @@ class ModelosTable
                     ->label('Se fabrica o se compra')
                     ->options(TipoAbastecimiento::class),
             ])
+            // A la vista y recordados: casi siempre se trabaja un colegio a la vez.
+            ->filtersLayout(FiltersLayout::AboveContent)
+            ->persistFiltersInSession()
             ->recordActions([
                 self::accionPrecios(),
                 self::accionConteoInicial(),
@@ -97,7 +110,7 @@ class ModelosTable
         return $modelo->skus()->with('talla')->get()->sortBy('talla.orden')->values();
     }
 
-    private static function accionPrecios(): Action
+    public static function accionPrecios(): Action
     {
         return Action::make('precios')
             ->label('Precios')
@@ -176,7 +189,7 @@ class ModelosTable
             });
     }
 
-    private static function accionConteoInicial(): Action
+    public static function accionConteoInicial(): Action
     {
         return Action::make('conteoInicial')
             ->label('Conteo inicial')
@@ -270,12 +283,15 @@ class ModelosTable
                     ->label('Talla hasta')
                     ->options(fn () => Talla::query()->orderBy('orden')->pluck('codigo', 'id'))
                     ->required(),
+                ModeloForm::campoDeCuantoEnCuanto()
+                    ->default(fn (Modelo $record) => $record->talla_paso),
             ])
             ->action(function (array $data, Modelo $record) {
                 $tallaDesde = Talla::query()->findOrFail($data['talla_desde_id']);
                 $tallaHasta = Talla::query()->findOrFail($data['talla_hasta_id']);
+                $paso = filled($data['talla_paso'] ?? null) ? (int) $data['talla_paso'] : null;
 
-                $skus = app(SkuGeneratorService::class)->generarParaModelo($record, $tallaDesde, $tallaHasta);
+                $skus = app(SkuGeneratorService::class)->generarParaModelo($record, $tallaDesde, $tallaHasta, $paso);
 
                 Notification::make()
                     ->title("El producto tiene {$skus->count()} talla(s)")

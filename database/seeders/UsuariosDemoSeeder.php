@@ -3,43 +3,54 @@
 namespace Database\Seeders;
 
 use App\Domain\Catalogo\Models\Responsable;
+use App\Enums\EstadoCuenta;
 use App\Enums\RolUsuario;
 use App\Models\User;
+use Database\Seeders\Concerns\SoloFueraDeProduccion;
 use Illuminate\Database\Seeder;
 
 class UsuariosDemoSeeder extends Seeder
 {
+    use SoloFueraDeProduccion;
+
     public function run(): void
     {
-        User::query()->updateOrCreate(
-            ['email' => 'admin@rmsports.test'],
-            ['name' => 'Administradora General', 'rol' => RolUsuario::ADMIN, 'responsable_id' => null, 'password' => 'password'],
-        );
+        $this->cuenta('admin@rmsports.test', 'Administradora General', [RolUsuario::ADMIN]);
 
-        $rm = Responsable::query()->where('codigo', 'RM')->first();
-        if ($rm) {
-            User::query()->updateOrCreate(
-                ['email' => 'admin-rm@rmsports.test'],
-                ['name' => 'Administradora RM', 'rol' => RolUsuario::ADMIN, 'responsable_id' => $rm->id, 'password' => 'password'],
-            );
+        if ($rm = Responsable::query()->where('codigo', 'RM')->first()) {
+            $this->cuenta('admin-rm@rmsports.test', 'Administradora RM', [RolUsuario::ADMIN], $rm->id);
         }
 
-        $gl = Responsable::query()->where('codigo', 'GL')->first();
-        if ($gl) {
-            User::query()->updateOrCreate(
-                ['email' => 'admin-gl@rmsports.test'],
-                ['name' => 'Administradora GL', 'rol' => RolUsuario::ADMIN, 'responsable_id' => $gl->id, 'password' => 'password'],
-            );
+        if ($gl = Responsable::query()->where('codigo', 'GL')->first()) {
+            $this->cuenta('admin-gl@rmsports.test', 'Administradora GL', [RolUsuario::ADMIN], $gl->id);
         }
 
-        User::query()->updateOrCreate(
-            ['email' => 'ventas@rmsports.test'],
-            ['name' => 'Vendedora Local', 'rol' => RolUsuario::VENDEDOR, 'password' => 'password'],
-        );
+        $this->cuenta('ventas@rmsports.test', 'Vendedora Local', [RolUsuario::VENDEDOR]);
+        $this->cuenta('taller@rmsports.test', 'Jefe de Taller', [RolUsuario::TALLER]);
 
-        User::query()->updateOrCreate(
-            ['email' => 'taller@rmsports.test'],
-            ['name' => 'Jefe de Taller', 'rol' => RolUsuario::TALLER, 'password' => 'password'],
-        );
+        // Una solicitud esperando aprobación, para probar la pestaña "Pendientes".
+        $pendiente = User::query()->firstOrNew(['email' => 'prima@rmsports.test']);
+        $pendiente->forceFill([
+            'name' => 'Prima (por aprobar)',
+            'password' => 'password',
+            'roles' => [],
+            'estado' => EstadoCuenta::PENDIENTE,
+            'email_verified_at' => now(),
+        ])->save();
+    }
+
+    /**
+     * @param  array<int, RolUsuario>  $roles
+     */
+    private function cuenta(string $correo, string $nombre, array $roles, ?int $responsableId = null): void
+    {
+        User::query()->firstOrNew(['email' => $correo])->forceFill([
+            'name' => $nombre,
+            'password' => 'password',
+            'roles' => $roles,
+            'responsable_id' => $responsableId,
+            'estado' => EstadoCuenta::ACTIVA,
+            'email_verified_at' => now(),
+        ])->save();
     }
 }

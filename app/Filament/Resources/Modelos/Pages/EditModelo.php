@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Modelos\Pages;
 
 use App\Domain\Catalogo\Services\SkuGeneratorService;
+use App\Filament\Pages\Conjuntos;
 use App\Filament\Resources\Modelos\ModeloResource;
+use App\Filament\Resources\Modelos\Tables\ModelosTable;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -15,8 +17,25 @@ class EditModelo extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ModelosTable::accionPrecios(),
+            ModelosTable::accionConteoInicial(),
             DeleteAction::make(),
         ];
+    }
+
+    /**
+     * Un conjunto en una funda (exterior) se abre desde Conjuntos: el camino
+     * de vuelta lleva allí, no a Productos.
+     *
+     * @return array<string, string>
+     */
+    public function getBreadcrumbs(): array
+    {
+        if (! $this->record->partes()->exists()) {
+            return parent::getBreadcrumbs();
+        }
+
+        return [Conjuntos::getUrl() => 'Conjuntos', $this->getBreadcrumb()];
     }
 
     protected function afterSave(): void

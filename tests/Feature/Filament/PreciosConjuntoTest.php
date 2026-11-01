@@ -36,7 +36,7 @@ beforeEach(function () {
 
 it('la edición del conjunto muestra sus pestañas de precios', function () {
     $this->actingAs($this->admin)
-        ->get("/admin/conjuntos/{$this->kit->id}/edit")
+        ->get("/admin/conjuntos/en-fundas-separadas/{$this->kit->id}/edit")
         ->assertSuccessful()
         ->assertSee('Precios de venta')
         ->assertSee('Precio de cada pieza dentro del conjunto');

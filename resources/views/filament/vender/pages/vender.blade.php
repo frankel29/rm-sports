@@ -35,7 +35,7 @@
                         @forelse ($this->colegios as $colegio)
                             <button type="button" class="pos-boton" wire:click="elegirColegio({{ $colegio->id }})" wire:key="colegio-{{ $colegio->id }}">{{ $colegio->nombre }}</button>
                         @empty
-                            <div class="pos-vacio">Todavía no hay colegios con productos. El administrador debe cargar la hoja de precios.</div>
+                            <div class="pos-vacio">Todavía no hay colegios con productos. El administrador debe crearlos en la administración.</div>
                         @endforelse
                     </div>
                 @endif
@@ -52,7 +52,7 @@
                                 @class(['pos-boton', 'elegido' => $clave === $producto['clave']])
                                 wire:click="elegirProducto('{{ $producto['clave'] }}')">
                                 {{ $producto['nombre'] }}<span class="pos-etiqueta">{{ $producto['linea'] }}</span>
-                                @if ($producto['es_conjunto'])
+                                @if ($producto['es_conjunto'] || $producto['partes'])
                                     <small>conjunto</small>
                                 @elseif ($producto['parte_de'])
                                     <small>pieza del {{ mb_strtolower($producto['parte_de']) }}</small>
