@@ -1,6 +1,9 @@
 # Guía de despliegue a producción
 
-Despliegue limpio en una VM Ubuntu con Docker (plan: AWS Lightsail 2 GB).
+Despliegue limpio en una VM Ubuntu con Docker: AWS Lightsail 1 GB ($7/mes,
+us-east-1). En Lightsail se puede crecer (snapshot → instancia de 2 GB) pero
+no achicar, por eso se empieza en 1 GB.
+Dirección: https://app.rmsports-lat.com (dominio en Cloudflare).
 El repositorio es público: aquí no van contraseñas ni datos reales; los
 secretos viven solo en el `.env` del servidor.
 
@@ -15,29 +18,38 @@ El registro, la invitación, "¿Olvidaste tu contraseña?" y el código de dos
 pasos del administrador general salen por correo.
 
 1. Crea la cuenta en brevo.com.
-2. **Senders, Domains & Dedicated IPs → Senders**: agrega y verifica el
-   remitente (ej. `no-responder@tudominio.com`; con dominio propio, verifica
-   también el dominio para que no caiga en spam).
-3. **SMTP & API → SMTP**: anota el *login* y genera una **SMTP key**.
+2. **Senders, Domains & Dedicated IPs → Domains**: agrega `rmsports-lat.com`
+   y crea en Cloudflare los registros que da Brevo (TXT `brevo-code`, CNAME
+   `brevo1/brevo2._domainkey` en nube **gris**, TXT `_dmarc`).
+3. Cloudflare → **Email Routing**: `no-responder@rmsports-lat.com` → tu Gmail
+   (para recibir verificaciones). Un solo SPF:
+   `v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all`.
+4. **Senders**: remitente `RM Sports <no-responder@rmsports-lat.com>`.
+5. **SMTP & API → SMTP**: anota el *login* (`…@smtp-brevo.com`) y genera una
+   **SMTP key** (`xsmtpsib-…`; las `xkeysib-` son de API y no sirven).
+
+Hecho y probado el 2026-11-03.
 
 ## 2. Servidor
 
-1. Instancia Ubuntu 24.04 LTS, 2 GB. Pega `deploy/cloud-init.yaml` como
-   *launch script* (instala Docker y crea 2 GB de swap). En Lightsail el
-   usuario es `ubuntu`, no `rmadmin`: cambia la línea `usermod -aG docker
-   rmadmin` y el `chown` por `ubuntu` antes de pegarlo.
-2. IP estática asignada a la instancia.
-3. Firewall: 80 y 443 abiertos; 22 solo desde tu IP.
-4. DNS: un registro A de tu dominio (ej. `app.tudominio.com`) → la IP
-   estática. Espera a que resuelva (`nslookup app.tudominio.com`) antes del
-   paso 4: el certificado HTTPS se pide al arrancar.
+1. Instancia Lightsail us-east-1, Linux, *OS only* Ubuntu 24.04 LTS, plan
+   $7 (1 GB, IPv4). Pega `deploy/cloud-init.yaml` como *launch script*
+   (Docker, rotación de logs de Docker, 2 GB de swap).
+2. *Automatic snapshots* activados (guarda 7 días).
+3. IP estática asignada a la instancia.
+4. Firewall IPv4: 80 y 443 abiertos; 22 solo desde tu IP, con "Allow
+   Lightsail browser SSH" como respaldo. En IPv6, lo mismo o sin 22.
+5. DNS en Cloudflare: registro A `app` → la IP estática, nube **gris**
+   (DNS only). Espera a que resuelva (`nslookup app.rmsports-lat.com`) antes
+   del paso 4: el certificado HTTPS se pide al arrancar.
+6. AWS Budgets: presupuesto de $12/mes con aviso al 80 %.
 
 ## 3. Código y `.env`
 
 ```bash
 ssh ubuntu@<IP>
-sudo git clone https://github.com/frankel29/rm-sports.git /opt/rm-sports
-sudo chown -R ubuntu:ubuntu /opt/rm-sports
+docker --version && free -h     # Docker instalado y 2 GB de swap
+git clone https://github.com/frankel29/rm-sports.git /opt/rm-sports
 cd /opt/rm-sports
 cp .env.example .env
 nano .env
@@ -48,9 +60,11 @@ Valores que cambian respecto a `.env.example`:
 ```dotenv
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://app.tudominio.com
-SERVER_NAME=app.tudominio.com      # FrankenPHP pide el certificado para este nombre
+APP_URL=https://app.rmsports-lat.com
+SERVER_NAME=app.rmsports-lat.com   # FrankenPHP pide el certificado para este nombre
 LOG_LEVEL=warning
+LOG_STACK=daily                    # un archivo por día; se borran solos al día 14
+LOG_DAILY_DAYS=14
 
 DB_HOST=db
 DB_DATABASE=rm_sports
@@ -64,7 +78,7 @@ MAIL_HOST=smtp-relay.brevo.com
 MAIL_PORT=587
 MAIL_USERNAME=<login SMTP de Brevo>
 MAIL_PASSWORD=<SMTP key de Brevo>
-MAIL_FROM_ADDRESS=<remitente verificado en Brevo>
+MAIL_FROM_ADDRESS=no-responder@rmsports-lat.com
 MAIL_FROM_NAME="RM Sports"
 ```
 
@@ -73,14 +87,19 @@ MAIL_FROM_NAME="RM Sports"
   y reiniciar; vuelve a quitarlo apenas se arregle.
 - Contraseña de la base sin que quede en pantalla ni en el historial:
   `sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/" .env`
+- Clave de la aplicación (`APP_KEY`), **una sola vez y antes del primer
+  arranque**. `php artisan key:generate` no sirve aquí: el contenedor no
+  tiene el archivo `.env` (lo excluye `.dockerignore`), recibe las variables
+  por `env_file`:
+  `sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env`
+  y comprueba con `grep -c '^APP_KEY=base64:' .env` (debe decir 1). Si se
+  cambia después, se cierran todas las sesiones.
 - `chmod 600 .env`
 
 ## 4. Arrancar
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.prod.yml exec app php artisan key:generate --force
-docker compose -f docker-compose.prod.yml restart app
+docker compose -f docker-compose.prod.yml up -d --build     # 5–10 min la primera vez
 docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
 docker compose -f docker-compose.prod.yml exec app php artisan db:seed --force
 ```
@@ -89,7 +108,7 @@ docker compose -f docker-compose.prod.yml exec app php artisan db:seed --force
 se niegan a correr. `migrate:fresh` y `db:wipe` están bloqueados en
 producción.
 
-Revisa: `https://app.tudominio.com` abre el ingreso con candado.
+Revisa: `https://app.rmsports-lat.com` abre el ingreso con candado.
 
 ## 5. Primer administrador general
 
@@ -102,7 +121,7 @@ el código llega, el correo funciona.
 
 ## 6. El resto de la familia
 
-Opción A: cada uno entra a `https://app.tudominio.com`, toca **Crear
+Opción A: cada uno entra a `https://app.rmsports-lat.com`, toca **Crear
 cuenta**, confirma su correo, y tú lo apruebas en **Configuración →
 Usuarios → Pendientes** (roles y línea).
 
@@ -121,16 +140,31 @@ enlace para elegir su contraseña (72 horas; "Reenviar correo" si vence).
   Guarda los últimos 7 días (uno por día de la semana). De vez en cuando
   baja uno a tu equipo (`scp`): si se pierde el servidor, se pierden también
   los respaldos que están en él.
-- Prueba una restauración una vez antes de confiar en ellos.
+- Prueba una restauración una vez antes de confiar en ellos (en una base
+  temporal, sin tocar la real; cambia `Mon` por el día del respaldo):
+
+```bash
+cd /opt/rm-sports; C="docker compose -f docker-compose.prod.yml exec -T db sh -c"
+$C 'createdb -U "$POSTGRES_USER" prueba'
+gunzip -c ~/respaldo-Mon.sql.gz | $C 'psql -q -U "$POSTGRES_USER" prueba'
+$C 'psql -U "$POSTGRES_USER" prueba -c "select count(*) from users"'
+$C 'dropdb -U "$POSTGRES_USER" prueba'
+```
 
 ## Actualizar después
+
+Antes, un snapshot manual en Lightsail (sirve para volver atrás).
 
 ```bash
 cd /opt/rm-sports
 git pull
 docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+docker image prune -f      # libera el disco de imágenes viejas
 ```
+
+Si en temporada se pone lento (`free -h` muestra el swap en uso constante):
+snapshot → "Create new instance" de 2 GB → mueve la IP estática.
 
 ## Si algo falla
 

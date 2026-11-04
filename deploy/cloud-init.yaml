@@ -1,11 +1,15 @@
 #cloud-config
-# Primer arranque de la VM: Docker, swap de 2 GB (la VM tiene 1 GB de RAM)
-# y actualizaciones de seguridad automáticas (vienen activas en Ubuntu).
+# Primer arranque de la VM (Lightsail, usuario "ubuntu"): Docker, rotación de
+# logs de Docker, swap de 2 GB y actualizaciones de seguridad automáticas
+# (vienen activas en Ubuntu). Se pega como "launch script" al crear la instancia.
 package_update: true
 package_upgrade: true
 packages:
   - docker.io
   - docker-compose-v2
+write_files:
+  - path: /etc/docker/daemon.json
+    content: '{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"3"}}'
 runcmd:
   - fallocate -l 2G /swapfile
   - chmod 600 /swapfile
@@ -15,6 +19,7 @@ runcmd:
   - sysctl -w vm.swappiness=10
   - echo 'vm.swappiness=10' > /etc/sysctl.d/99-swappiness.conf
   - systemctl enable --now docker
-  - usermod -aG docker rmadmin
+  - systemctl restart docker
+  - usermod -aG docker ubuntu
   - mkdir -p /opt/rm-sports
-  - chown rmadmin:rmadmin /opt/rm-sports
+  - chown ubuntu:ubuntu /opt/rm-sports
