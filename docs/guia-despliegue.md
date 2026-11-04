@@ -1,7 +1,7 @@
 # Guía de despliegue a producción
 
 Despliegue limpio en una VM Ubuntu con Docker: AWS Lightsail 1 GB ($7/mes,
-us-east-1). En Lightsail se puede crecer (snapshot → instancia de 2 GB) pero
+Ohio us-east-2, IP 3.145.231.26). En Lightsail se puede crecer (snapshot → instancia de 2 GB) pero
 no achicar, por eso se empieza en 1 GB.
 Dirección: https://app.rmsports-lat.com (dominio en Cloudflare).
 El repositorio es público: aquí no van contraseñas ni datos reales; los
@@ -32,10 +32,15 @@ Hecho y probado el 2026-11-03.
 
 ## 2. Servidor
 
-1. Instancia Lightsail us-east-1, Linux, *OS only* Ubuntu 24.04 LTS, plan
-   $7 (1 GB, IPv4). Pega `deploy/cloud-init.yaml` como *launch script*
-   (Docker, rotación de logs de Docker, 2 GB de swap).
-2. *Automatic snapshots* activados (guarda 7 días).
+1. Instancia Lightsail en Ohio (us-east-2), Linux, Ubuntu 24.04 LTS, plan
+   $7 (1 GB, dual-stack). En *Advanced settings* pega
+   `deploy/preparar-servidor.sh` como *launch script* (Docker, rotación de
+   logs de Docker, 2 GB de swap) y sube la llave pública
+   `~/.ssh/rmsports_azure.pub`. Si el script no corrió (`docker --version`
+   falla): `sudo bash -s < deploy/preparar-servidor.sh` desde tu PC por SSH, o
+   cópialo y córrelo con sudo. Si pide reinicio
+   (`/var/run/reboot-required`), `sudo reboot`.
+2. *Automatic snapshots* activados a las 03:00 hora de Ecuador (guarda 7 días).
 3. IP estática asignada a la instancia.
 4. Firewall IPv4: 80 y 443 abiertos; 22 solo desde tu IP, con "Allow
    Lightsail browser SSH" como respaldo. En IPv6, lo mismo o sin 22.
