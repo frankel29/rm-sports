@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Importacion/ImportarPlantillaTest.php
+ *
+ * Tests de la importación de la plantilla técnica (fuera del menú, código
+ * conservado).
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

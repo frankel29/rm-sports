@@ -1,10 +1,19 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/ConfiguracionIvas/ConfiguracionIvaResource.php
+ *
+ * Recurso Filament "IVA" (Configuración): porcentajes con vigencia. Solo el
+ * administrador general entra.
+ * Corregido BUG-03 (2026-12-22): no se edita; lo nuevo cierra la vigencia
+ * anterior y solo se borra un error de hoy (BorrarErrorDeHoy).
+ * Ya no tiene página Editar.
+ */
+
 namespace App\Filament\Resources\ConfiguracionIvas;
 
 use App\Domain\Catalogo\Models\ConfiguracionIva;
 use App\Filament\Resources\ConfiguracionIvas\Pages\CreateConfiguracionIva;
-use App\Filament\Resources\ConfiguracionIvas\Pages\EditConfiguracionIva;
 use App\Filament\Resources\ConfiguracionIvas\Pages\ListConfiguracionIvas;
 use App\Filament\Resources\ConfiguracionIvas\Schemas\ConfiguracionIvaForm;
 use App\Filament\Resources\ConfiguracionIvas\Tables\ConfiguracionIvasTable;
@@ -56,7 +65,6 @@ class ConfiguracionIvaResource extends Resource
         return [
             'index' => ListConfiguracionIvas::route('/'),
             'create' => CreateConfiguracionIva::route('/create'),
-            'edit' => EditConfiguracionIva::route('/{record}/edit'),
         ];
     }
 }

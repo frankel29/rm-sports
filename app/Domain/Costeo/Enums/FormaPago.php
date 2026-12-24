@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Costeo/Enums/FormaPago.php
+ *
+ * Forma de pago de la mano de obra: POR_PRENDA o SUELDO_MENSUAL (regla 5).
+ * Lo usa: TarifaManoObra y su formulario.
+ */
+
 namespace App\Domain\Costeo\Enums;
 
 use Filament\Support\Contracts\HasLabel;

@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Importacion/Support/HojaImporter.php
+ *
+ * Base de los importadores de una hoja de la plantilla técnica.
+ * Qué hace: procesa cada fila en su propio savepoint (en PostgreSQL un error
+ * aborta la transacción) y junta los errores por fila en ImportacionResultado.
+ * Cada hija define nombreHoja() y procesarFila().
+ * Estado: importación fuera del menú; código conservado.
+ */
+
 namespace App\Domain\Importacion\Support;
 
 use App\Domain\Importacion\DTO\ImportacionResultado;

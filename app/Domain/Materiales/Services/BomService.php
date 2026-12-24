@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Services/BomService.php
+ *
+ * Servicio de la lista de materiales (BOM).
+ * Qué hace: agregarLinea() crea o reemplaza la línea (producto, material,
+ * talla) y rechaza productos COMPRADOS; consumoPara() resuelve qué línea aplica
+ * a una talla (la específica gana a la general); costoMateriales() suma
+ * cantidad × precio vigente de cada material.
+ * Lo usa: el importador de consumo y, a futuro, el costeo de lotes.
+ */
+
 namespace App\Domain\Materiales\Services;
 
 use App\Domain\Catalogo\Models\Modelo;

@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_11_02_100001_add_talla_paso_a_modelos.php
+ *
+ * Migración.
+ * Agrega talla_paso ("de cuánto en cuánto") a modelos: 2 para exteriores, 5 para sacos.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

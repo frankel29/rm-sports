@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Support/Cuentas/GestionCuentas.php
+ *
+ * Todo cambio de estado de una cuenta pasa por aquí.
+ * Qué hace: registrar (pendiente, sin roles, correo de confirmación),
+ * confirmarCorreo (avisa al admin general), crear (activa, sin contraseña,
+ * correo para elegirla), reenviarInvitacion, elegirContrasena (una vez),
+ * aprobar (roles y línea), rechazar (borra la pendiente), desactivar (cierra
+ * sus sesiones) y reactivar; limpia registros sin confirmar después de N días.
+ */
+
 namespace App\Support\Cuentas;
 
 use App\Enums\EstadoCuenta;

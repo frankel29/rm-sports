@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Modelos/RelationManagers/PartesRelationManager.php
+ *
+ * Pestaña "Piezas del conjunto" de un producto que se guarda en una funda
+ * (exterior = chompa + pantalón): agregar y quitar piezas del mismo colegio.
+ * No se muestra en productos que ya son pieza de otro.
+ */
+
 namespace App\Filament\Resources\Modelos\RelationManagers;
 
 use App\Domain\Catalogo\Models\Modelo;

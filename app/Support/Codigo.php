@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Support/Codigo.php
+ *
+ * Estándar de códigos (regla 17): nadie los escribe.
+ * Qué hace: segmento() convierte un texto en un nivel del código (mayúsculas,
+ * sin tildes, "_" entre palabras, sin palabras menores); unir() junta niveles
+ * con "-"; unico() agrega 2, 3... si el código ya existe.
+ * Lo usa: el trait GeneraCodigo en cada modelo con código.
+ */
+
 namespace App\Support;
 
 use Illuminate\Database\Eloquent\Model;

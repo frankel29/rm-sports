@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Support/Concerns/SeBorraSoloSinUso.php
+ *
+ * Trait (regla 18): lo que ya se usó no se borra, se desactiva.
+ * Qué hace: antes de borrar pregunta motivoParaNoBorrar(); si hay motivo,
+ * cancela el borrado (la pantalla muestra el motivo); si no, borra también lo
+ * que depende solo de ese registro (precios, tallas sin uso).
+ * Lo usan: Colegio, Prenda, Modelo, Sku, Kit.
+ */
+
 namespace App\Support\Concerns;
 
 /**

@@ -1,3 +1,9 @@
+{{--
+    Archivo: resources/views/filament/partials/estilos-celular.blade.php
+
+    Estilos compartidos para pantallas de celular (botones grandes, tarjetas,
+    chips, tablas) usados por Inventario, Conjuntos y Vender.
+--}}
 <style>
     .pos { --pos-borde: #e5e7eb; --pos-suave: #f9fafb; --pos-texto: #111827; --pos-gris: #6b7280; --pos-marca: #d97706; --pos-marca-suave: #fef3c7; --pos-rojo: #dc2626; --pos-verde: #16a34a; color: var(--pos-texto); }
     .dark .pos { --pos-borde: #374151; --pos-suave: #1f2937; --pos-texto: #f9fafb; --pos-gris: #9ca3af; --pos-marca-suave: #451a03; }

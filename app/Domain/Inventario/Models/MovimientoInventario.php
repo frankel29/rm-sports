@@ -1,5 +1,17 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Inventario/Models/MovimientoInventario.php
+ *
+ * Movimiento del kardex de productos (SKU). Tabla: movimientos_inventario.
+ * Qué hace: cada entrada o salida con tipo, cantidad (+/-), fecha del hecho,
+ * usuario, ubicación, origen, referencia (venta, cambio) y, si es reverso, a
+ * qué movimiento revierte. Inmutable (EsInmutable). El stock = suma de
+ * cantidades. Su línea la copia el servicio desde el producto al registrarlo.
+ * Corregido BUG-02 (2026-12-22): el stock suma todos los movimientos de la
+ * talla, sin importar la línea guardada en cada uno.
+ */
+
 namespace App\Domain\Inventario\Models;
 
 use App\Domain\Catalogo\Models\Responsable;
@@ -26,6 +38,15 @@ class MovimientoInventario extends Model
     protected static function heredaResponsable(): bool
     {
         return true;
+    }
+
+    /**
+     * Se lee siempre desde su talla de producto (Sku, ya filtrado por la línea de su producto): el stock es la suma de TODOS sus
+     * movimientos, sin importar la línea guardada en cada uno (BUG-02).
+     */
+    protected static function filtraLectura(): bool
+    {
+        return false;
     }
 
     protected $fillable = [

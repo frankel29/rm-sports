@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Colegios/ColegioResource.php
+ *
+ * Recurso Filament "Colegios" (menú principal): lista, crear y editar colegios.
+ * Catálogo compartido entre líneas.
+ */
+
 namespace App\Filament\Resources\Colegios;
 
 use App\Domain\Catalogo\Models\Colegio;

@@ -1,5 +1,17 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Importacion/HojaDePrecios/ImportarHojaDePreciosService.php
+ *
+ * Importa la "hoja de precios" que llenaba la familia (una pestaña por colegio
+ * + pestaña "Conjuntos"/"Paquetes").
+ * Qué hace: crea colegios, productos, tallas, precios, conteo inicial y
+ * conjuntos (interior con parte fija de la otra línea) sin que nadie escriba
+ * códigos. Todo o nada: si hay errores no guarda.
+ * Estado: fuera del menú desde 2026-11-02 (regla 15); se abre solo en
+ * /admin/importar-plantilla. No construir nada nuevo sobre él.
+ */
+
 namespace App\Domain\Importacion\HojaDePrecios;
 
 use App\Domain\Catalogo\Enums\CategoriaPrenda;

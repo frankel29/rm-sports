@@ -1,5 +1,21 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Services/VentaService.php
+ *
+ * Servicio central de ventas del POS (no factura; eso es del SRI).
+ * Qué hace:
+ *  - confirmar(): exige caja abierta, arma cada ítem (pieza suelta, conjunto o
+ *    parte de un exterior), guarda cabecera y líneas y saca el inventario.
+ *  - cotizar(): el mismo cálculo sin guardar (la pantalla lo muestra antes de
+ *    cobrar).
+ *  - anular(): solo con la caja del día abierta; reversa los movimientos.
+ *  - Reglas de precio: el precio de la hoja lo pone el sistema; el vendedor
+ *    solo da el precio que cobra (descuento o aumento). En un conjunto, las
+ *    piezas de la otra línea cobran su precio fijo y la línea dueña absorbe
+ *    descuentos y aumentos (regla 3).
+ */
+
 namespace App\Domain\Ventas\Services;
 
 use App\Domain\Catalogo\Models\Kit;
@@ -120,6 +136,14 @@ class VentaService
         }
 
         return AlcanceResponsable::ignorar(fn () => DB::transaction(function () use ($venta, $user, $motivo) {
+            // REV-01: si dos personas anulan a la vez, la segunda espera aquí y
+            // luego ve la venta ya anulada (además, la base no deja reversar dos veces).
+            $venta = Venta::query()->whereKey($venta->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($venta->estaAnulada()) {
+                throw new InvalidArgumentException('La venta ya está anulada.');
+            }
+
             $venta->movimientos()
                 ->whereIn('tipo', [TipoMovimientoInventario::VENTA, TipoMovimientoInventario::DESARME])
                 ->get()
@@ -207,7 +231,7 @@ class VentaService
         $cantidad = $this->cantidadValida($item['cantidad'] ?? 1);
 
         if (! isset($item['kit_id'])) {
-            $sku = Sku::query()->with('modelo')->findOrFail($item['sku_id'] ?? null);
+            $sku = $this->skuVendible($item['sku_id'] ?? null);
             $subtotal = $this->precioDe($sku) * $cantidad;
             $descuento = $this->descuentoDe($item, $subtotal, $cantidad);
 
@@ -225,7 +249,12 @@ class VentaService
             ];
         }
 
-        $kit = Kit::query()->findOrFail($item['kit_id']);
+        $kit = Kit::query()->find($item['kit_id'])
+            ?? throw new InvalidArgumentException('Un conjunto de la lista ya no existe: quítalo de la lista.');
+
+        if (! $kit->activo) {
+            throw new InvalidArgumentException("El conjunto {$kit->nombre} ya no se vende (lo desactivaron): quítalo de la lista.");
+        }
         $componentes = $kit->componentes()->get();
 
         if ($componentes->isEmpty()) {
@@ -243,6 +272,7 @@ class VentaService
                 ->where('talla_id', $tallaId)
                 ->first()
                 ?? throw new InvalidArgumentException("El conjunto {$kit->nombre} no tiene esa talla en todos sus productos.");
+            $this->exigirQueSeVenda($sku);
 
             $cantidadPiezas = $cantidad * (float) $componente->cantidad;
 
@@ -442,6 +472,32 @@ class VentaService
     /**
      * Cómo lo nombra la familia: "Camiseta talla 36", nunca el código.
      */
+    /**
+     * La talla que se quiere vender (REV-05): si la borraron, aviso en vez de
+     * "No encontrado".
+     */
+    private function skuVendible(mixed $skuId): Sku
+    {
+        $sku = Sku::query()->with('modelo')->find($skuId)
+            ?? throw new InvalidArgumentException('Un producto de la lista ya no existe (lo borraron): quítalo de la lista.');
+
+        $this->exigirQueSeVenda($sku);
+
+        return $sku;
+    }
+
+    /**
+     * REV-29 (decisión 2026-12-23): un producto o talla desactivado no se
+     * cobra aunque ya estuviera en la lista; se avisa para que no pase
+     * desapercibido.
+     */
+    private function exigirQueSeVenda(Sku $sku): void
+    {
+        if (! $sku->activo || ! $sku->modelo?->activo) {
+            throw new InvalidArgumentException("{$this->nombre($sku)} ya no se vende (lo desactivaron): quítalo de la lista.");
+        }
+    }
+
     private function nombre(Sku $sku): string
     {
         $sku->loadMissing(['modelo.prenda', 'talla']);

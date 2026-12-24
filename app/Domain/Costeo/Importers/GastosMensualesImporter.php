@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Costeo/Importers/GastosMensualesImporter.php
+ *
+ * Importador de la hoja "Gastos_mensuales" de la plantilla técnica (Excel).
+ * Qué hace: crea o actualiza gastos indirectos mensuales por concepto y línea.
+ * Estado: la importación de Excel está fuera del menú desde 2026-11-02 (regla
+ * 15); el código se conserva. No construir nada nuevo sobre él.
+ */
+
 namespace App\Domain\Costeo\Importers;
 
 use App\Domain\Catalogo\Models\Responsable;

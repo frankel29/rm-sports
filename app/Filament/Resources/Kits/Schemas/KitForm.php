@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Kits/Schemas/KitForm.php
+ *
+ * Formulario de conjunto en fundas separadas: colegio, nombre, línea dueña,
+ * activo, piezas (producto + cantidad, sin repetir) y notas. La talla de cada
+ * pieza se elige al vender.
+ * Corregido BUG-04 (2026-12-22): el selector de piezas muestra también las
+ * de la otra línea.
+ */
+
 namespace App\Filament\Resources\Kits\Schemas;
 
 use App\Filament\Forms\CampoCodigo;
@@ -39,7 +49,9 @@ class KitForm
                     ->schema([
                         Select::make('modelo_id')
                             ->label('Producto')
-                            ->relationship('modelo', 'codigo', fn ($query) => $query->with(['prenda', 'colegio']))
+                            // Sin el filtro de línea: un conjunto puede llevar piezas de la
+                            // otra línea (el interior de RM lleva las medias de GL).
+                            ->relationship('modelo', 'codigo', fn ($query) => $query->withoutGlobalScope('responsable')->with(['prenda', 'colegio']))
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->prenda->nombre} · {$record->colegio->nombre}")
                             ->searchable()
                             ->preload()

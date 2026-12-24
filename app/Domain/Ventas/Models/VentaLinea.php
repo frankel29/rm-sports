@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Models/VentaLinea.php
+ *
+ * Línea de una venta. Tabla: venta_lineas.
+ * Qué hace: PIEZA y COMPONENTE llevan el SKU, la línea RM/GL y el dinero real
+ * (precio, subtotal, descuento, total); CONJUNTO es solo la cabecera que
+ * agrupa sus componentes y no se suma dos veces.
+ */
+
 namespace App\Domain\Ventas\Models;
 
 use App\Domain\Catalogo\Models\Kit;

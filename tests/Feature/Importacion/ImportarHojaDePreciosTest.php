@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Importacion/ImportarHojaDePreciosTest.php
+ *
+ * Tests de la importación de la hoja de precios (fuera del menú, código
+ * conservado).
+ */
+
 use App\Domain\Catalogo\Enums\TipoAbastecimiento;
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Kit;

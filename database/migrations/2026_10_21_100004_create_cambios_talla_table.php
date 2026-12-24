@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_10_21_100004_create_cambios_talla_table.php
+ *
+ * Migración.
+ * Crea cambios_talla: caja, talla devuelta y entregada, línea, cantidad, precios y diferencia cobrada.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

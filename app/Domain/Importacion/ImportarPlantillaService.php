@@ -1,5 +1,17 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Importacion/ImportarPlantillaService.php
+ *
+ * Orquestador de la importación de Excel.
+ * Qué hace: si el libro es una hoja de precios, delega en
+ * ImportarHojaDePreciosService; si es la plantilla técnica, recorre las hojas
+ * en orden fijo con su importador (proveedores, materiales, BOM, costos, mano
+ * de obra, gastos, inventario de materiales). Previsualiza sin guardar o
+ * confirma todo dentro de una transacción.
+ * Estado: fuera del menú (regla 15); código conservado.
+ */
+
 namespace App\Domain\Importacion;
 
 use App\Domain\Importacion\DTO\ImportacionResultado;

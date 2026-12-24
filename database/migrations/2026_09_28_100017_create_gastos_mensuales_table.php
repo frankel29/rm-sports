@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100017_create_gastos_mensuales_table.php
+ *
+ * Migración.
+ * Crea gastos_mensuales: concepto, monto mensual, línea (opcional) y notas.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

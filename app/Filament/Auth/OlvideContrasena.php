@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Auth/OlvideContrasena.php
+ *
+ * Pantalla "¿Olvidaste tu contraseña?".
+ * Qué hace: responde siempre lo mismo (exista o no la cuenta); el correo solo
+ * sale a cuentas activas que pueden entrar. El enlace vale 60 minutos.
+ */
+
 namespace App\Filament\Auth;
 
 use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;

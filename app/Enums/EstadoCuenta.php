@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Enums/EstadoCuenta.php
+ *
+ * Estado de una cuenta de usuario: PENDIENTE (se registró sola y espera
+ * aprobación), ACTIVA (puede entrar) o INACTIVA (desactivada; no se borra
+ * porque sus ventas y movimientos la nombran).
+ * Lo usan: User, GestionCuentas, Entrar y la lista de usuarios.
+ */
+
 namespace App\Enums;
 
 use Filament\Support\Contracts\HasColor;

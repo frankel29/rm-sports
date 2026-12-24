@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Materials/MaterialResource.php
+ *
+ * Recurso Filament "Materiales" (Costos): telas, insumos y prendas base, con
+ * pestaña de precios.
+ * Corregido BUG-06 (2026-12-22): un material con historial no se borra; se
+ * explica que se desactive.
+ */
+
 namespace App\Filament\Resources\Materials;
 
 use App\Domain\Materiales\Models\Material;

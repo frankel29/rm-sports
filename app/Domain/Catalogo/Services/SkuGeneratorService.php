@@ -1,5 +1,17 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Catalogo/Services/SkuGeneratorService.php
+ *
+ * Crea las tallas (SKUs) de un producto.
+ * Qué hace: generarParaModelo() crea un SKU por cada talla del rango (o de
+ * cuánto en cuánto: 28, 30... 44); es idempotente y crea las tallas numéricas
+ * que falten. sincronizarRango() usa el rango guardado en el producto y nunca
+ * borra SKUs. talla() busca o crea una talla con su orden.
+ * Lo usa: CreateModelo/EditModelo (al guardar), la acción "Crear tallas que
+ * falten" y la importación.
+ */
+
 namespace App\Domain\Catalogo\Services;
 
 use App\Domain\Catalogo\Enums\TipoTalla;

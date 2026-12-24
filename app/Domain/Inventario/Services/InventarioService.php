@@ -1,5 +1,22 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Inventario/Services/InventarioService.php
+ *
+ * Servicio del kardex de productos (toda la lógica de stock, regla 6).
+ * Qué hace:
+ *  - registrar(): crea un movimiento; un solo inventario inicial por talla y
+ *    ubicación (el reversado no cuenta).
+ *  - reversar(): movimiento opuesto, una sola vez, nunca de un reverso.
+ *  - stock() / stockPorSku(): suma de movimientos (stock negativo permitido,
+ *    regla 7); kardex() con saldo acumulado.
+ *  - registrarConteo(): el primer conteo es inventario inicial; luego solo
+ *    registra la diferencia como ajuste.
+ *  - registrarIngreso(): lo que llegó entra como PRODUCCION o COMPRA.
+ * Corregido BUG-02 (2026-12-22): el stock suma todos los movimientos de la
+ * talla, sin importar la línea guardada en cada uno.
+ */
+
 namespace App\Domain\Inventario\Services;
 
 use App\Domain\Catalogo\Models\Sku;
@@ -10,6 +27,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class InventarioService
@@ -142,17 +160,50 @@ class InventarioService
 
         $fecha ??= Carbon::today();
 
-        if (! MovimientoInventario::query()->where('sku_id', $sku->id)->exists()) {
-            return $contado > 0
-                ? $this->registrar($sku, TipoMovimientoInventario::INVENTARIO_INICIAL, $contado, $fecha, $user, nota: 'Conteo')
+        return DB::transaction(function () use ($sku, $contado, $user, $fecha) {
+            $this->bloquear($sku);
+
+            if (! MovimientoInventario::query()->where('sku_id', $sku->id)->exists()) {
+                return $contado > 0
+                    ? $this->registrar($sku, TipoMovimientoInventario::INVENTARIO_INICIAL, $contado, $fecha, $user, nota: 'Conteo')
+                    : null;
+            }
+
+            $diferencia = $contado - $this->stock($sku);
+
+            return $diferencia != 0
+                ? $this->registrar($sku, TipoMovimientoInventario::AJUSTE, $diferencia, $fecha, $user, nota: 'Conteo')
                 : null;
+        });
+    }
+
+    /**
+     * "Conteo inicial" desde Productos (REV-02): deja el stock IGUAL a lo
+     * contado. Si antes ya hubo movimientos (ventas antes de contar), el
+     * inventario inicial es lo contado menos lo que ya se movió: se contaron
+     * 10 después de vender 2 → el inicial fue 12. Si lo contado es menor que
+     * lo que dice el sistema por entradas previas, la diferencia va como
+     * ajuste. Un solo inventario inicial por talla y ubicación.
+     */
+    public function registrarConteoInicial(Sku $sku, float $contado, User $user, CarbonInterface $fecha, ?string $ubicacion = null, ?string $nota = null): MovimientoInventario
+    {
+        if ($contado < 0 || floor($contado) != $contado) {
+            throw new InvalidArgumentException('Lo contado debe ser un número entero, cero o más.');
         }
 
-        $diferencia = $contado - $this->stock($sku);
+        return DB::transaction(function () use ($sku, $contado, $user, $fecha, $ubicacion, $nota) {
+            $this->bloquear($sku);
 
-        return $diferencia != 0
-            ? $this->registrar($sku, TipoMovimientoInventario::AJUSTE, $diferencia, $fecha, $user, nota: 'Conteo')
-            : null;
+            $previo = $this->stock($sku);
+            $diferencia = $contado - $previo;
+            $tipo = $diferencia >= 0 ? TipoMovimientoInventario::INVENTARIO_INICIAL : TipoMovimientoInventario::AJUSTE;
+            $detalle = $previo != 0 ? "Contado {$contado}; el sistema ya tenía {$previo}" : null;
+
+            return $this->registrar($sku, $tipo, $diferencia, $fecha, $user,
+                ubicacion: $ubicacion,
+                nota: collect([$nota, $detalle])->filter()->join('. ') ?: null,
+            );
+        });
     }
 
     /**
@@ -168,6 +219,16 @@ class InventarioService
         $tipo = $sku->modelo->esFabricado() ? TipoMovimientoInventario::PRODUCCION : TipoMovimientoInventario::COMPRA;
 
         return $this->registrar($sku, $tipo, $cantidad, $fecha ?? Carbon::today(), $user);
+    }
+
+    /**
+     * REV-24: si dos personas cuentan la misma talla a la vez, la segunda
+     * espera a que la primera termine y calcula la diferencia con lo ya
+     * corregido (si no, la corrección se aplicaría dos veces).
+     */
+    private function bloquear(Sku $sku): void
+    {
+        Sku::query()->withoutGlobalScopes()->whereKey($sku->getKey())->lockForUpdate()->first();
     }
 
     public function tieneStockNegativo(Sku $sku): bool

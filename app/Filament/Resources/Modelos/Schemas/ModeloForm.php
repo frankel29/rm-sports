@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Modelos/Schemas/ModeloForm.php
+ *
+ * Formulario de producto: colegio (con alta rápida), tipo de prenda (con alta
+ * rápida), género, color, si se fabrica o se compra, proveedor, línea, rango de
+ * tallas, "de cuánto en cuánto", activo, revisión y notas. Valida que la talla
+ * hasta no vaya antes que la desde y que el paso solo se use con tallas de un
+ * número.
+ * El "+" de colegio y de tipo de prenda usa las mismas reglas contra repetidos (BUG-09/10).
+ */
+
 namespace App\Filament\Resources\Modelos\Schemas;
 
 use App\Domain\Catalogo\Enums\CategoriaPrenda;
@@ -9,6 +20,7 @@ use App\Domain\Catalogo\Enums\TipoTalla;
 use App\Domain\Catalogo\Models\Talla;
 use App\Filament\Forms\CampoCodigo;
 use App\Filament\Resources\Colegios\Schemas\ColegioForm;
+use App\Filament\Resources\Prendas\Schemas\PrendaForm;
 use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -40,7 +52,7 @@ class ModeloForm
                     ->preload()
                     ->required()
                     ->createOptionForm([
-                        TextInput::make('nombre')->label('Nombre')->required(),
+                        PrendaForm::campoNombre(),
                         Select::make('categoria')->label('Categoría')->options(CategoriaPrenda::class)->required(),
                     ]),
                 Select::make('genero')

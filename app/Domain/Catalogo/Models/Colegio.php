@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Catalogo/Models/Colegio.php
+ *
+ * Colegio (cliente institucional). Tabla: colegios.
+ * Qué hace: guarda nombre, contacto y estado; arma su código UE + hasta 3
+ * iniciales (UEHM) al crearse; no se borra si ya tiene productos o conjuntos
+ * (se desactiva). No lleva línea RM/GL: ambas líneas venden al mismo colegio.
+ * Lo usa: Productos, Conjuntos, Inventario, la pantalla de venta y los códigos
+ * de producto y conjunto.
+ */
+
 namespace App\Domain\Catalogo\Models;
 
 use App\Support\Codigo;

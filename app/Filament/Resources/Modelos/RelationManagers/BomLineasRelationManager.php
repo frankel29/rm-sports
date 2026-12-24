@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Modelos/RelationManagers/BomLineasRelationManager.php
+ *
+ * Pestaña "Materiales que usa" (solo productos fabricados): líneas de BOM con
+ * material, talla (vacío = todas), cantidad y unidad; crear, editar y borrar.
+ */
+
 namespace App\Filament\Resources\Modelos\RelationManagers;
 
 use App\Domain\Catalogo\Models\Modelo;

@@ -1,5 +1,21 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Pages/Inventario.php
+ *
+ * Pantalla "Inventario" (primera pantalla del panel, pensada para celular).
+ * Qué hace, por colegio:
+ *  - "Cuánto hay": cada producto con sus tallas y lo que queda (rojo = negativo)
+ *    y la lista de piezas sin su par con el botón "Armar".
+ *  - "Contar": se escribe lo contado; el sistema registra solo la diferencia.
+ *  - "Llegó mercadería": suma lo confeccionado o lo comprado.
+ * Cada administrador de línea ve solo los productos de su línea.
+ * Corregido BUG-02 (2026-12-22): el stock suma todos los movimientos de la
+ * talla, sin importar la línea guardada en cada uno.
+ * Corregido BUG-07 (2026-12-23): estaba oculto por BUG-02; las partes de otra
+ * línea se cargan sin el filtro.
+ */
+
 namespace App\Filament\Pages;
 
 use App\Domain\Catalogo\Models\Colegio;

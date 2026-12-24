@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Importacion/DTO/ImportacionResultado.php
+ *
+ * Resultado de importar una hoja de Excel: filas procesadas, creadas,
+ * actualizadas y errores por fila.
+ * Lo usa: ImportarPlantillaService y la página ImportarPlantilla (fuera del menú).
+ */
+
 namespace App\Domain\Importacion\DTO;
 
 class ImportacionResultado

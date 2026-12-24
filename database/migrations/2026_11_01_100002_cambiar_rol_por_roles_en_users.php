@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_11_01_100002_cambiar_rol_por_roles_en_users.php
+ *
+ * Migración.
+ * Cambia el rol único de users por una lista de roles (JSON) y convierte los datos existentes.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;

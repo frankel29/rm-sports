@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Responsables/Schemas/ResponsableForm.php
+ *
+ * Formulario de línea: código, nombre y activo.
+ */
+
 namespace App\Filament\Resources\Responsables\Schemas;
 
 use Filament\Forms\Components\TextInput;

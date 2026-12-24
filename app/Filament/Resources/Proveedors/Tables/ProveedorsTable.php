@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Proveedors/Tables/ProveedorsTable.php
+ *
+ * Tabla de proveedores: código, nombre, teléfono, línea y activo; editar y
+ * borrar.
+ */
+
 namespace App\Filament\Resources\Proveedors\Tables;
 
 use App\Domain\Catalogo\Models\Responsable;

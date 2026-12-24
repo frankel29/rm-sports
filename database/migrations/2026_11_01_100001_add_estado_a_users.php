@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_11_01_100001_add_estado_a_users.php
+ *
+ * Migración.
+ * Agrega a users el estado de la cuenta (pendiente/activa/inactiva), quién y cuándo la aprobó y cuándo se desactivó.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;

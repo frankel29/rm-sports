@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Enums/UnidadMaterial.php
+ *
+ * Unidad de un material: metros, unidad, kilogramos, rollo o cono.
+ * Lo usa: Material, BomLinea y el kardex de materiales.
+ */
+
 namespace App\Domain\Materiales\Enums;
 
 use Filament\Support\Contracts\HasLabel;

@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: routes/web.php
+ *
+ * Rutas web propias (los paneles /admin y /vender los registra Filament).
+ * Qué hace: "/" manda al administrador al panel y a los demás a /vender; las
+ * rutas /cuenta/confirmar y /cuenta/crear-contrasena son enlaces de correo
+ * firmados, con vencimiento y máximo 10 intentos por minuto.
+ */
+
 use App\Http\Controllers\CuentaController;
 use Illuminate\Support\Facades\Route;
 

@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Modelos/RelationManagers/SkusRelationManager.php
+ *
+ * Pestaña "Tallas" del producto: talla, precio vigente con IVA, cuántos quedan
+ * (rojo si es negativo) y si se sigue vendiendo; "Historial" abre la talla con
+ * sus entradas y salidas.
+ */
+
 namespace App\Filament\Resources\Modelos\RelationManagers;
 
 use App\Domain\Catalogo\Models\Sku;

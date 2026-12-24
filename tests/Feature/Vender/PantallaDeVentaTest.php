@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Vender/PantallaDeVentaTest.php
+ *
+ * Tests de la pantalla de venta: acceso por rol, exterior + interior con
+ * reparto, medias del interior, sumar, rebajar/subir precio, vender sin stock,
+ * "No había", ventas de hoy con anulación, cambio de talla y admin de una
+ * línea vendiendo la otra.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Modelo;

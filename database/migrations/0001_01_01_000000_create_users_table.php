@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/0001_01_01_000000_create_users_table.php
+ *
+ * Migración.
+ * Crea users, password_reset_tokens y sessions (base de Laravel). Las columnas propias del sistema (línea, estado, roles) se agregan en migraciones posteriores.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

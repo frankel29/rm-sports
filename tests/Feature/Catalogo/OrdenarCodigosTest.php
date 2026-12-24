@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Catalogo/OrdenarCodigosTest.php
+ *
+ * Tests del estándar de códigos y del comando codigos:ordenar (incluida la
+ * simulación).
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Modelo;

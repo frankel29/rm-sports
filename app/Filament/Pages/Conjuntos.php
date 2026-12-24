@@ -1,5 +1,22 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Pages/Conjuntos.php
+ *
+ * Pantalla "Conjuntos" (menú principal).
+ * Qué hace: lista por colegio los dos tipos de conjunto:
+ *  - en una funda (exterior, terno caqui): un producto con partes; se abre en
+ *    la edición del producto;
+ *  - en fundas separadas (interior, terno jean): un Kit.
+ * Carga sin filtro de línea para ver todas las piezas y luego deja los de la
+ * línea del usuario más los de la otra línea que llevan alguna pieza suya
+ * (esos se ven pero no se abren). "Nuevo conjunto" crea uno en una funda
+ * eligiendo producto y piezas, o lleva al formulario de Kit.
+ * Los exteriores también aparecen en Productos (BUG-01 corregido); aquí se
+ * arman sus piezas. Los conjuntos en una funda muestran cuántos precios
+ * faltan (BUG-11).
+ */
+
 namespace App\Filament\Pages;
 
 use App\Domain\Catalogo\Models\Colegio;
@@ -9,6 +26,7 @@ use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\ModeloParte;
 use App\Filament\Resources\Kits\KitResource;
 use App\Filament\Resources\Modelos\ModeloResource;
+use App\Filament\Resources\Modelos\Tables\ModelosTable;
 use App\Support\AlcanceResponsable;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -75,6 +93,7 @@ class Conjuntos extends Page
             $enUnaFunda = Modelo::query()
                 ->has('partes')
                 ->with(['colegio', 'prenda', 'responsable', 'partes.parte.prenda'])
+                ->withCount(['skus as tallas_sin_precio' => fn ($skus) => ModelosTable::sinPrecioVigente($skus)])
                 ->get()
                 ->filter(fn (Modelo $modelo) => $esMio($modelo->responsable_id)
                     || $modelo->partes->contains(fn (ModeloParte $p) => $esMio($p->parte->responsable_id)))
@@ -87,6 +106,7 @@ class Conjuntos extends Page
                     'piezas' => $modelo->partes->map(fn (ModeloParte $p) => mb_strtolower($p->parte->prenda->nombre))->join(' + '),
                     'url' => $esMio($modelo->responsable_id) ? ModeloResource::getUrl('edit', ['record' => $modelo]).'?relation=1' : null,
                     'activo' => $modelo->activo,
+                    'sin_precio' => (int) $modelo->tallas_sin_precio,
                 ]);
 
             $enFundasSeparadas = Kit::query()
@@ -103,6 +123,8 @@ class Conjuntos extends Page
                     'piezas' => $kit->componentes->map(fn (KitComponente $c) => mb_strtolower($c->modelo->prenda->nombre))->join(' + '),
                     'url' => $esMio($kit->responsable_id) ? KitResource::getUrl('edit', ['record' => $kit]) : null,
                     'activo' => $kit->activo,
+                    // Sin precio propio cuesta la suma de sus piezas: no se marca aquí.
+                    'sin_precio' => 0,
                 ]);
 
             return $enUnaFunda->concat($enFundasSeparadas)->values();

@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Importacion/Support/CodigosDeLaPlantilla.php
+ *
+ * Memoria temporal durante una importación: qué código escribió la plantilla
+ * (T-TELA) y qué código real le puso el sistema (TELA-TELA_TEST), para que una
+ * hoja pueda nombrar a otra. Singleton registrado en ImportacionServiceProvider.
+ * Estado: importación fuera del menú; código conservado.
+ */
+
 namespace App\Domain\Importacion\Support;
 
 /**

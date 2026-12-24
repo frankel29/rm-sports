@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Tallas/Schemas/TallaForm.php
+ *
+ * Formulario de talla: código, orden (para ordenarlas y para los rangos) y tipo.
+ * Avisa que la talla la comparten todos los productos que la usan.
+ */
+
 namespace App\Filament\Resources\Tallas\Schemas;
 
 use App\Domain\Catalogo\Enums\TipoTalla;

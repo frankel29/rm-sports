@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: tests/Unit/Domain/Inventario/InventarioServiceTest.php
+ *
+ * Tests del kardex de productos: stock, reversos, stock a una fecha, negativo,
+ * kardex con saldo, inmutabilidad (modelo y trigger), inventario inicial por
+ * ubicación, conteo e ingreso.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

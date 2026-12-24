@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Responsables/Tables/ResponsablesTable.php
+ *
+ * Tabla de líneas: código, nombre y activo; editar y borrar (la base no deja
+ * borrar una línea que ya se usa).
+ */
+
 namespace App\Filament\Resources\Responsables\Tables;
 
 use Filament\Actions\BulkActionGroup;

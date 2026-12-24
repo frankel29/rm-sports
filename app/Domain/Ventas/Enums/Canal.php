@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Enums/Canal.php
+ *
+ * Canal de venta o pedido: Local, WhatsApp, Colegio, Web u Otro (regla 12).
+ * Lo usa: Venta y DemandaNoAtendida. Hoy la pantalla de venta siempre usa LOCAL.
+ */
+
 namespace App\Domain\Ventas\Enums;
 
 use Filament\Support\Contracts\HasLabel;

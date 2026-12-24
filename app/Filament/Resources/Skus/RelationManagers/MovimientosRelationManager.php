@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Skus/RelationManagers/MovimientosRelationManager.php
+ *
+ * Pestaña "Entradas y salidas" de una talla de producto: el kardex en solo
+ * lectura (fecha, tipo, cantidad, ubicación, origen, usuario, nota). No hay
+ * botones: los movimientos no se editan (regla 6).
+ */
+
 namespace App\Filament\Resources\Skus\RelationManagers;
 
 use Filament\Resources\RelationManagers\RelationManager;

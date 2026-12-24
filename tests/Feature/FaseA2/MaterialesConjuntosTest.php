@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/FaseA2/MaterialesConjuntosTest.php
+ *
+ * Tests de materiales (conteo inicial, ajuste con motivo, unidad CONO),
+ * creación de conjuntos, alta rápida de colegio y precios forzados a la línea
+ * del admin.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Modelo;

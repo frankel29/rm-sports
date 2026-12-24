@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Providers/Filament/VenderPanelProvider.php
+ *
+ * Panel de venta /vender (Filament), pensado para celular.
+ * Qué hace: una sola página (Vender) sin menú; aquí viven el ingreso general,
+ * "Crear cuenta" y "¿Olvidaste tu contraseña?"; los administradores ven un
+ * enlace a la administración.
+ */
+
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\CrearCuenta;

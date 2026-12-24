@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Models/User.php
+ *
+ * Usuario del sistema. Tabla: users.
+ * Qué hace: roles (varios), estado de la cuenta y línea de negocio
+ * (responsable_id). Sin línea + ADMIN = administrador general (ve todo, tiene
+ * verificación en dos pasos y gestiona usuarios); con línea = solo ve y edita
+ * su línea. Decide a qué panel entra (canAccessPanel) y protege que siempre
+ * quede al menos un administrador general activo.
+ */
+
 namespace App\Models;
 
 use App\Domain\Catalogo\Models\Responsable;

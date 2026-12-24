@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Support/Formato.php
+ *
+ * Cómo se muestran y leen los números para la familia.
+ * Qué hace: dinero() → "12,50"; cantidad() → "3" o "2,5"; leerNumero() acepta
+ * "12,50", "12.50" o "1.234,50" y devuelve el número con punto (null si no es
+ * número).
+ * Ojo: "1.250" sin coma se lee como 1,25 (no 1250).
+ */
+
 namespace App\Support;
 
 /**

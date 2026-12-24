@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Pages/ImportarPlantilla.php
+ *
+ * Página "Importar hoja de precios" (/admin/importar-plantilla).
+ * Qué hace: sube un .xlsx, previsualiza qué se crearía y confirma la
+ * importación (hoja de precios o plantilla técnica).
+ * Estado: fuera del menú desde 2026-11-02 y solo para el administrador general
+ * (regla 15). Código conservado; no construir nada nuevo sobre ella.
+ */
+
 namespace App\Filament\Pages;
 
 use App\Domain\Importacion\DTO\ImportacionResultado;

@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/GastoMensuals/Schemas/GastoMensualForm.php
+ *
+ * Formulario de gasto mensual: concepto, monto mensual, línea y notas.
+ */
+
 namespace App\Filament\Resources\GastoMensuals\Schemas;
 
 use Filament\Forms\Components\Select;

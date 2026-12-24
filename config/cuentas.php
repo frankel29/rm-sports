@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: config/cuentas.php
+ *
+ * Configuración de cuentas: dos pasos por correo para el administrador general
+ * (DOS_PASOS_ADMIN_GENERAL; apagarlo solo en emergencias), horas que valen los
+ * enlaces de invitación y de confirmación, y días tras los que se borran los
+ * registros sin confirmar.
+ */
+
 return [
     // El administrador general entra con un código que le llega al correo.
     // Solo para emergencias (el correo no llega): DOS_PASOS_ADMIN_GENERAL=false.

@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Colegios/Pages/ListColegios.php
+ *
+ * Página "Lista" de Colegios (menú principal).
+ * Qué hace: muestra la tabla de ColegiosTable y el botón Crear.
+ */
+
 namespace App\Filament\Resources\Colegios\Pages;
 
 use App\Filament\Resources\Colegios\ColegioResource;

@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Tallas/Tables/TallasTable.php
+ *
+ * Tabla de tallas ordenada de menor a mayor, con los tipos de prenda que usan
+ * cada talla (solo los de la línea del usuario).
+ */
+
 namespace App\Filament\Resources\Tallas\Tables;
 
 use App\Domain\Catalogo\Models\Sku;

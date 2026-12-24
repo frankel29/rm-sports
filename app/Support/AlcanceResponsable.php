@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Support/AlcanceResponsable.php
+ *
+ * Saber la línea (RM/GL) del usuario conectado y poder ignorarla.
+ * Qué hace: activo() es verdadero si hay usuario con línea asignada y no se
+ * está ignorando; idActual() devuelve esa línea; ignorar(fn) ejecuta código sin
+ * filtro de línea (lo usan la venta, la caja, los cambios y Conjuntos).
+ * Sin usuario (consola, seeders, tests sin actingAs) nunca se filtra.
+ */
+
 namespace App\Support;
 
 /**

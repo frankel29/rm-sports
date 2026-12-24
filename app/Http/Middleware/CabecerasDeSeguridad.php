@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Http/Middleware/CabecerasDeSeguridad.php
+ *
+ * Middleware global (bootstrap/app.php) que agrega cabeceras de seguridad a
+ * todas las respuestas: sin marcos de otros sitios, sin adivinar tipos de
+ * archivo, referer limitado, sin cámara/micrófono/ubicación y, con HTTPS,
+ * HSTS de un año.
+ */
+
 namespace App\Http\Middleware;
 
 use Closure;

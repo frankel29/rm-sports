@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/seeders/DatabaseSeeder.php
+ *
+ * Seeder principal: siempre crea las líneas RM y GL; fuera de producción,
+ * además carga los datos de ejemplo (catálogo, materiales, costos, inventario
+ * y usuarios de prueba).
+ */
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;

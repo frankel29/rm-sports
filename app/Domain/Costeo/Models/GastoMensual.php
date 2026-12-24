@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Costeo/Models/GastoMensual.php
+ *
+ * Gasto indirecto mensual (arriendo, luz...) por línea. Tabla: gastos_mensuales.
+ * Qué hace: solo datos; servirá para prorratear indirectos en el costeo
+ * (todavía no hay cálculo de costo real). Se filtra por línea.
+ * Lo usa: GastoMensualResource (menú Costos).
+ */
+
 namespace App\Domain\Costeo\Models;
 
 use App\Domain\Catalogo\Models\Responsable;

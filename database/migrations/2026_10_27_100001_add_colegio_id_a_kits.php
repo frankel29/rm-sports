@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_10_27_100001_add_colegio_id_a_kits.php
+ *
+ * Migración.
+ * Agrega colegio_id a kits (cada conjunto pertenece a un colegio).
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;

@@ -26,7 +26,7 @@
         <env name="DB_CONNECTION" value="pgsql"/>
         <env name="DB_HOST" value="127.0.0.1"/>
         <env name="DB_PORT" value="5432"/>
-        <env name="DB_DATABASE" value="rm_sports_testing"/>
+        <env name="DB_DATABASE" value="rm_sports_prod_copia_pests"/>
         <env name="DB_USERNAME" value="rm_sports"/>
         <env name="DB_PASSWORD" value="rm_sports"/>
         <env name="DB_URL" value=""/>

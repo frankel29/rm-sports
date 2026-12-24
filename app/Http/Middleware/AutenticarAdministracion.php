@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Http/Middleware/AutenticarAdministracion.php
+ *
+ * Middleware de ingreso del panel /admin.
+ * Qué hace: si quien entra solo puede vender (vendedor sin rol ADMIN), lo manda
+ * a /vender en vez de mostrar un error 403. Los demás casos siguen el
+ * Authenticate normal de Filament.
+ */
+
 namespace App\Http\Middleware;
 
 use App\Models\User;

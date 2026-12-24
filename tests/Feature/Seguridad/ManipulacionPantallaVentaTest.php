@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Seguridad/ManipulacionPantallaVentaTest.php
+ *
+ * Tests contra manipulación de la pantalla de venta desde el navegador
+ * (precio de la hoja, cantidades, precios con letras, tallas del cambio,
+ * métodos internos).
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

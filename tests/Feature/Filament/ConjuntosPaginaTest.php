@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Filament/ConjuntosPaginaTest.php
+ *
+ * Tests de la pantalla Conjuntos: ambos tipos juntos, crear en una funda,
+ * visibilidad por línea (RM ve piezas GL; GL ve sin editar), filtros, y que el
+ * exterior también aparece en Productos, marcado como conjunto.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Modelo;
@@ -85,12 +93,12 @@ it('la lista antigua de conjuntos lleva a la pantalla nueva', function () {
     $this->get('/admin/conjuntos/en-fundas-separadas')->assertRedirect('/admin/conjuntos');
 });
 
-it('un conjunto en una funda no aparece en Productos, solo en Conjuntos', function () {
+it('un conjunto en una funda aparece en Productos marcado como conjunto (BUG-01)', function () {
     $this->exterior->partes()->createMany([['parte_modelo_id' => $this->chompa->id], ['parte_modelo_id' => $this->pantalon->id]]);
 
     Livewire::test(ListModelos::class)
-        ->assertCanSeeTableRecords([$this->chompa, $this->pantalon, $this->camiseta])
-        ->assertCanNotSeeTableRecords([$this->exterior]);
+        ->assertCanSeeTableRecords([$this->exterior, $this->chompa, $this->pantalon, $this->camiseta])
+        ->assertSee('Conjunto en una funda');
 });
 
 it('al abrir el exterior se pueden poner sus precios y el camino de vuelta es Conjuntos', function () {

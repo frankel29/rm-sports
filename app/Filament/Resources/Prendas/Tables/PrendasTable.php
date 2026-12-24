@@ -1,7 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Prendas/Tables/PrendasTable.php
+ *
+ * Tabla de tipos de prenda: código, nombre y categoría; editar y borrar (no se
+ * borra si ya se usa).
+ * "Unir con…" (solo administrador general) junta un tipo de prenda repetido con el bueno (BUG-10).
+ */
+
 namespace App\Filament\Resources\Prendas\Tables;
 
+use App\Filament\Actions\UnirCon;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -27,6 +36,8 @@ class PrendasTable
             ])
             ->recordActions([
                 EditAction::make(),
+                // BUG-09/10: unir repetidos (solo administrador general).
+                UnirCon::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

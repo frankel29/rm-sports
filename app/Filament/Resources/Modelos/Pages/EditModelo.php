@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Modelos/Pages/EditModelo.php
+ *
+ * Página "Editar producto": botones Precios, Conteo inicial y Borrar; al guardar
+ * agrega las tallas nuevas si se amplió el rango. Si es un conjunto en una
+ * funda (exterior), la miga de pan vuelve a Conjuntos.
+ */
+
 namespace App\Filament\Resources\Modelos\Pages;
 
 use App\Domain\Catalogo\Services\SkuGeneratorService;

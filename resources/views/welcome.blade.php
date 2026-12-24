@@ -1,3 +1,9 @@
+{{--
+    Archivo: resources/views/welcome.blade.php
+
+    Página de bienvenida por defecto de Laravel. No se usa: "/" redirige al panel
+    o a /vender (routes/web.php). Se puede borrar.
+--}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>

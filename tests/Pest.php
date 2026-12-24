@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Pest.php
+ *
+ * Configuración de Pest: los tests de Feature y Unit usan TestCase y
+ * RefreshDatabase (base limpia en cada test). El resto es el ejemplo de Laravel.
+ */
+
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

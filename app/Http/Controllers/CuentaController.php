@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Http/Controllers/CuentaController.php
+ *
+ * Enlaces que llegan al correo (rutas /cuenta/..., firmadas y con vencimiento).
+ * Qué hace: confirmar() marca el correo como confirmado (y avisa al admin
+ * general si la cuenta está pendiente); formularioContrasena() y
+ * guardarContrasena() permiten elegir la contraseña una sola vez desde la
+ * invitación. Si cambió el correo de la cuenta, el enlace deja de servir.
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\User;

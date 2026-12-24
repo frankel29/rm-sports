@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/GastoMensuals/GastoMensualResource.php
+ *
+ * Recurso Filament "Gastos mensuales" (Costos): gastos indirectos por línea.
+ */
+
 namespace App\Filament\Resources\GastoMensuals;
 
 use App\Domain\Costeo\Models\GastoMensual;

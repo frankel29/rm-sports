@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: database/seeders/InventarioInicialDemoSeeder.php
+ *
+ * Datos de ejemplo (NO producción): inventario inicial ficticio de productos y
+ * materiales.
+ */
+
 namespace Database\Seeders;
 
 use App\Domain\Catalogo\Models\Modelo;

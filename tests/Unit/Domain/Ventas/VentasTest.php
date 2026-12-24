@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: tests/Unit/Domain/Ventas/VentasTest.php
+ *
+ * Tests del dominio de ventas: caja, venta de pieza y conjunto, reparto de
+ * descuentos y aumentos entre líneas, anulación, cierre de caja, cambios de
+ * talla, demanda no atendida, precios de conjunto por talla y cotización.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Modelo;

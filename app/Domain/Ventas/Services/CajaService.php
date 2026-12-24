@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Services/CajaService.php
+ *
+ * Servicio de la caja del día, separada por línea.
+ * Qué hace: abrir() (una abierta a la vez, una por día); asegurarDeHoy() abre
+ * sola la caja con la primera venta y cierra sola, sin diferencias, la que
+ * quedó abierta de otro día; resumen() calcula lo esperado por línea (inicial
+ * + ventas confirmadas + cambios cobrados); cerrar() guarda la fotografía.
+ * Lo usa: la pantalla de venta (cobrar, cambio de talla, vendido hoy).
+ */
+
 namespace App\Domain\Ventas\Services;
 
 use App\Domain\Catalogo\Models\Responsable;

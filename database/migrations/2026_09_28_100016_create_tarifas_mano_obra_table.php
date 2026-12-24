@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100016_create_tarifas_mano_obra_table.php
+ *
+ * Migración.
+ * Crea tarifas_mano_obra: prenda, operación, forma de pago, valor, línea y vigencia.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

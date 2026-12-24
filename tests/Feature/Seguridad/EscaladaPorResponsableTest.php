@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Seguridad/EscaladaPorResponsableTest.php
+ *
+ * Tests de escalada de privilegios por línea: solo el admin general entra a
+ * líneas, IVA e importación; no se borra una línea con usuarios; los
+ * compartidos se ven pero no se modifican.
+ */
+
 use App\Domain\Catalogo\Models\Responsable;
 use App\Domain\Costeo\Models\GastoMensual;
 use App\Enums\RolUsuario;

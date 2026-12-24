@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Skus/Tables/SkusTable.php
+ *
+ * Tabla de tallas de producto con stock actual; acciones Kardex, Ajuste (con
+ * motivo) y Editar. Casi no se usa: la lista está fuera del menú.
+ */
+
 namespace App\Filament\Resources\Skus\Tables;
 
 use App\Domain\Catalogo\Models\Responsable;

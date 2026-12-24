@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Unit/Domain/Inventario/InventarioMaterialServiceTest.php
+ *
+ * Tests del kardex de materiales: stock, reverso, stock a una fecha, negativo
+ * e inmutabilidad.
+ */
+
 use App\Domain\Catalogo\Models\Responsable;
 use App\Domain\Inventario\Enums\TipoMovimientoMaterial;
 use App\Domain\Inventario\Exceptions\MovimientoInmutableException;

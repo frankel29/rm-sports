@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Models/BomLinea.php
+ *
+ * Línea de la lista de materiales (BOM) de un producto fabricado: material,
+ * cantidad estándar y unidad. talla_id NULL = todas las tallas; una línea con
+ * talla específica la reemplaza para esa talla (regla 5). Tabla: bom_lineas.
+ * Lo usa: BomService, BomLineasRelationManager, ConsumoPorPrendaImporter.
+ */
+
 namespace App\Domain\Materiales\Models;
 
 use App\Domain\Catalogo\Models\Modelo;

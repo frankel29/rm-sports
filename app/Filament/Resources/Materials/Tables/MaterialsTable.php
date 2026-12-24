@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Materials/Tables/MaterialsTable.php
+ *
+ * Tabla de materiales con stock y precio vigente.
+ * Qué hace: acciones Kardex (movimientos con saldo), Conteo inicial (una sola
+ * vez), Ajuste (con motivo, negativo para restar), Editar y borrar en grupo.
+ * Corregido BUG-06 (2026-12-22): un material con historial no se borra; se
+ * explica que se desactive.
+ */
+
 namespace App\Filament\Resources\Materials\Tables;
 
 use App\Domain\Catalogo\Models\Responsable;
@@ -135,16 +145,22 @@ class MaterialsTable
     {
         $ubicacion = $data['ubicacion'] ?? null;
 
+        $ubicacion = $ubicacion instanceof Ubicacion ? $ubicacion->value : $ubicacion;
+        $servicio = app(InventarioMaterialService::class);
+
         try {
-            app(InventarioMaterialService::class)->registrar(
-                material: $material,
-                tipo: $tipo,
-                cantidad: $cantidad,
-                fechaHecho: Carbon::parse($data['fecha_conteo']),
-                user: auth()->user(),
-                ubicacion: $ubicacion instanceof Ubicacion ? $ubicacion->value : $ubicacion,
-                nota: $nota,
-            );
+            // REV-02: el conteo inicial deja el stock igual a lo contado.
+            $tipo === TipoMovimientoMaterial::INVENTARIO_INICIAL
+                ? $servicio->registrarConteoInicial($material, $cantidad, auth()->user(), Carbon::parse($data['fecha_conteo']), $ubicacion, $nota)
+                : $servicio->registrar(
+                    material: $material,
+                    tipo: $tipo,
+                    cantidad: $cantidad,
+                    fechaHecho: Carbon::parse($data['fecha_conteo']),
+                    user: auth()->user(),
+                    ubicacion: $ubicacion,
+                    nota: $nota,
+                );
         } catch (InvalidArgumentException $e) {
             Notification::make()->title('No se registró')->body($e->getMessage())->danger()->send();
             $action->halt();

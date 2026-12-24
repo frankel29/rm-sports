@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Inventario/Enums/TipoMovimientoMaterial.php
+ *
+ * Tipos de movimiento del kardex de materiales: inventario inicial, consumo,
+ * compra, devolución, ajuste y reverso.
+ * Lo usa: InventarioMaterialService y MaterialsTable.
+ */
+
 namespace App\Domain\Inventario\Enums;
 
 use Filament\Support\Contracts\HasLabel;

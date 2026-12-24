@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Models/CajaLinea.php
+ *
+ * Una línea de negocio dentro de la caja del día (RM y GL guardan su efectivo
+ * por separado). Tabla: caja_lineas.
+ * Qué hace: monto inicial y, al cerrar, la fotografía: vendido, esperado,
+ * contado y diferencia.
+ */
+
 namespace App\Domain\Ventas\Models;
 
 use App\Domain\Catalogo\Models\Responsable;

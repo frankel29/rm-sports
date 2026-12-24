@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Http/Responses/EntrarResponse.php
+ *
+ * A dónde va cada uno después de entrar.
+ * Qué hace: un administrador va al panel (o a la página de /admin que intentaba
+ * abrir, nunca a otro sitio); cualquier otro, a /vender.
+ * Registrado en AppServiceProvider como LoginResponse.
+ */
+
 namespace App\Http\Responses;
 
 use App\Models\User;

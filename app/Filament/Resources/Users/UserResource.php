@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Users/UserResource.php
+ *
+ * Recurso Filament "Usuarios" (Configuración). Solo el administrador general
+ * entra; el menú muestra cuántas cuentas esperan aprobación.
+ */
+
 namespace App\Filament\Resources\Users;
 
 use App\Enums\EstadoCuenta;

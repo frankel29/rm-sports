@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/ConfiguracionIvas/Schemas/ConfiguracionIvaForm.php
+ *
+ * Formulario de IVA: porcentaje y vigente desde.
+ * La vigencia hasta la pone el sistema al registrar el siguiente (BUG-03
+ * corregido).
+ */
+
 namespace App\Filament\Resources\ConfiguracionIvas\Schemas;
 
 use Filament\Forms\Components\DatePicker;
@@ -20,8 +28,6 @@ class ConfiguracionIvaForm
                 DatePicker::make('vigente_desde')
                     ->label('Vigente desde')
                     ->required(),
-                DatePicker::make('vigente_hasta')
-                    ->label('Vigente hasta'),
             ]);
     }
 }

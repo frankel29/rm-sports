@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Filament/PreciosConjuntoTest.php
+ *
+ * Tests de las pestañas de precios del conjunto (por talla y pieza dentro del
+ * conjunto).
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Modelo;

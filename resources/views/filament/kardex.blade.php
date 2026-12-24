@@ -1,3 +1,9 @@
+{{--
+    Archivo: resources/views/filament/kardex.blade.php
+
+    Tabla del kardex (fecha, tipo, cantidad, saldo, origen, nota) que se muestra
+    en el modal "Kardex" de materiales y tallas de producto.
+--}}
 <div class="fi-ta-ctn overflow-x-auto">
     <table class="fi-ta-table w-full text-sm">
         <thead>

@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Providers/Filament/AdminPanelProvider.php
+ *
+ * Panel de administración /admin (Filament).
+ * Qué hace: ingreso único (Entrar), perfil, verificación en dos pasos por
+ * correo, enlace a la pantalla de venta, descubre recursos y páginas, entra
+ * directo a Inventario y agrupa Configuración y Costos en el menú. Usa
+ * AutenticarAdministracion para mandar a los vendedores a /vender.
+ */
+
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\Entrar;

@@ -1,5 +1,18 @@
 <?php
 
+/*
+ * Archivo: app/Support/Concerns/FiltraPorResponsable.php
+ *
+ * Trait del filtro por línea de negocio (regla 14) para tablas con
+ * responsable_id propio.
+ * Qué hace: si el usuario tiene línea, LECTURA = su línea + registros sin
+ * línea (compartidos); ESCRITURA = todo queda forzado a su línea (salvo los que
+ * heredan la línea, como movimientos y líneas vendidas); los compartidos no los
+ * puede editar ni borrar. El administrador general no tiene filtro.
+ * Los movimientos no filtran la lectura (filtraLectura() = false): BUG-02 y
+ * BUG-05 corregidos.
+ */
+
 namespace App\Support\Concerns;
 
 use App\Support\AlcanceResponsable;
@@ -33,7 +46,7 @@ trait FiltraPorResponsable
     protected static function bootFiltraPorResponsable(): void
     {
         static::addGlobalScope('responsable', function (Builder $query) {
-            if (! AlcanceResponsable::activo()) {
+            if (! AlcanceResponsable::activo() || ! static::filtraLectura()) {
                 return;
             }
 
@@ -65,6 +78,17 @@ trait FiltraPorResponsable
                 static::impedirSiEsCompartido($model);
             }
         });
+    }
+
+    /**
+     * false en registros que siempre se leen a través de otro que ya está
+     * filtrado (los movimientos se ven desde su talla o su material). Así el
+     * stock no depende de la línea que quedó guardada en cada movimiento
+     * (BUG-02): "el stock NO se separa por responsable".
+     */
+    protected static function filtraLectura(): bool
+    {
+        return true;
     }
 
     /**

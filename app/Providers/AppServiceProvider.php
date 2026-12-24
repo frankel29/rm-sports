@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Providers/AppServiceProvider.php
+ *
+ * Configuración general de la aplicación.
+ * Qué hace: registra EntrarResponse (a dónde va cada uno al entrar); fija la
+ * regla de contraseñas (8+, letras y números); prohíbe comandos que borran la
+ * base en producción; y hace que los botones de borrar expliquen por qué algo
+ * no se puede borrar (motivoParaNoBorrar).
+ */
+
 namespace App\Providers;
 
 use App\Http\Responses\EntrarResponse;

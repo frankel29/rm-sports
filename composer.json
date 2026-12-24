@@ -83,6 +83,13 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": "openspout lo trae Filament para importar/exportar; este sistema no lee archivos con openspout (la importación usa phpspreadsheet, fuera del menú y solo administrador general). Riesgo: solo DoS por Excel malicioso. Decisión 2026-12-23."
+                }
+            }
         }
     },
     "minimum-stability": "stable",

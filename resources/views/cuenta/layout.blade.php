@@ -1,3 +1,8 @@
+{{--
+    Archivo: resources/views/cuenta/layout.blade.php
+
+    Plantilla simple (sin Filament) para las páginas de los enlaces de correo.
+--}}
 <!DOCTYPE html>
 <html lang="es">
 <head>

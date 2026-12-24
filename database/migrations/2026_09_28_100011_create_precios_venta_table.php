@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100011_create_precios_venta_table.php
+ *
+ * Migración.
+ * Crea precios_venta: precio polimórfico (SKU, conjunto o pieza de conjunto), incluye IVA, vigencia, línea, origen y notas (regla 9).
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

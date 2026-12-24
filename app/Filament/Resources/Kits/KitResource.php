@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Kits/KitResource.php
+ *
+ * Recurso Filament de conjuntos en fundas separadas (interior, terno jean),
+ * ruta /admin/conjuntos/en-fundas-separadas. Fuera del menú: se llega desde la
+ * pantalla Conjuntos. Pestañas: precios del conjunto y precio de cada pieza
+ * dentro del conjunto.
+ */
+
 namespace App\Filament\Resources\Kits;
 
 use App\Domain\Catalogo\Models\Kit;

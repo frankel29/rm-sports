@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Users/Pages/EditUser.php
+ *
+ * Página "Editar usuario": nombre, correo, roles y línea. Sin botón Borrar
+ * (para quitar el acceso se desactiva).
+ */
+
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;

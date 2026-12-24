@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Modelos/ModeloResource.php
+ *
+ * Recurso Filament "Productos" (/admin/productos).
+ * Qué hace: lista, crea y edita productos; pestañas Tallas, Piezas del conjunto
+ * (si es exterior), Materiales que usa (si se fabrica) y Costos de compra (si
+ * se compra). El título muestra "Exterior Unidad Educativa ..." en vez del
+ * código.
+ */
+
 namespace App\Filament\Resources\Modelos;
 
 use App\Domain\Catalogo\Models\Modelo;

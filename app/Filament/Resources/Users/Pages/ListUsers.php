@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Users/Pages/ListUsers.php
+ *
+ * Página "Usuarios": pestañas Activas, Pendientes (con contador) e Inactivas, y
+ * botón "Nueva cuenta".
+ */
+
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Enums\EstadoCuenta;

@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Tallas/TallaResource.php
+ *
+ * Recurso Filament "Tallas" (Configuración).
+ * BUG-08 (2026-12-22): se puede editar, pero la página Editar avisa si
+ * también lo usa la otra línea.
+ */
+
 namespace App\Filament\Resources\Tallas;
 
 use App\Domain\Catalogo\Models\Talla;

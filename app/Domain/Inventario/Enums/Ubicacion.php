@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Inventario/Enums/Ubicacion.php
+ *
+ * Dónde está la mercadería: Local, Taller, Bodega u Otro.
+ * Lo usa: movimientos de inventario (un inventario inicial por ubicación) y los
+ * formularios de conteo y ajuste.
+ */
+
 namespace App\Domain\Inventario\Enums;
 
 use Filament\Support\Contracts\HasLabel;

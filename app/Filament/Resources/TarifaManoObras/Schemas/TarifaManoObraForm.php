@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/TarifaManoObras/Schemas/TarifaManoObraForm.php
+ *
+ * Formulario de tarifa de mano de obra: tipo de prenda, operación, forma de
+ * pago, valor, línea y vigente desde.
+ * La vigencia hasta la pone el sistema al registrar la siguiente (BUG-03
+ * corregido).
+ */
+
 namespace App\Filament\Resources\TarifaManoObras\Schemas;
 
 use App\Domain\Costeo\Enums\FormaPago;
@@ -38,8 +47,6 @@ class TarifaManoObraForm
                 DatePicker::make('vigente_desde')
                     ->label('Vigente desde')
                     ->required(),
-                DatePicker::make('vigente_hasta')
-                    ->label('Vigente hasta'),
                 Textarea::make('notas')
                     ->label('Notas')
                     ->columnSpanFull(),

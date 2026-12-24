@@ -1,14 +1,26 @@
 <?php
 
+/*
+ * Archivo: app/Filament/RelationManagers/PreciosVentaRelationManager.php
+ *
+ * Pestaña "Precios de venta" de una talla de producto (SKU) o de un conjunto en
+ * fundas separadas.
+ * Qué hace: historial de precios con vigencia y botón "Registrar nuevo precio"
+ * (usa PrecioVentaService: cierra la vigencia del anterior). En un conjunto el
+ * precio puede ser por talla.
+ * Corregido BUG-03 (2026-12-22): no se edita; lo nuevo cierra la vigencia
+ * anterior y solo se borra un error de hoy (BorrarErrorDeHoy).
+ */
+
 namespace App\Filament\RelationManagers;
 
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Responsable;
 use App\Domain\Catalogo\Models\Talla;
 use App\Domain\Catalogo\Services\PrecioVentaService;
+use App\Filament\Actions\AvisarSiFalla;
+use App\Filament\Actions\BorrarErrorDeHoy;
 use Filament\Actions\Action;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -109,8 +121,8 @@ class PreciosVentaRelationManager extends RelationManager
                             ->label('Notas')
                             ->columnSpanFull(),
                     ])
-                    ->action(function (array $data) {
-                        app(PrecioVentaService::class)->registrar(
+                    ->action(function (array $data, Action $action) {
+                        AvisarSiFalla::en($action, fn () => app(PrecioVentaService::class)->registrar(
                             vendible: $this->getOwnerRecord(),
                             precio: (float) $data['precio'],
                             incluyeIva: (bool) ($data['incluye_iva'] ?? false),
@@ -118,12 +130,12 @@ class PreciosVentaRelationManager extends RelationManager
                             responsable: Responsable::query()->findOrFail($data['responsable_id']),
                             notas: $data['notas'] ?? null,
                             talla: filled($data['talla_id'] ?? null) ? Talla::query()->findOrFail($data['talla_id']) : null,
-                        );
+                        ));
                     }),
             ])
+            // Regla 9: un precio no se edita; solo se borra un error de hoy.
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                BorrarErrorDeHoy::make(['vendible_type', 'vendible_id', 'talla_id']),
             ]);
     }
 }

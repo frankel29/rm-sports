@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Inventario/Services/InventarioMaterialService.php
+ *
+ * Servicio del kardex de materiales.
+ * Qué hace: registrar() (un solo inventario inicial por material), reversar()
+ * (una sola vez, nunca un reverso), stock() a una fecha, kardex() con saldo
+ * acumulado y alerta de stock negativo.
+ * Lo usa: MaterialsTable y el importador de inventario de materiales.
+ */
+
 namespace App\Domain\Inventario\Services;
 
 use App\Domain\Inventario\Enums\TipoMovimientoMaterial;
@@ -107,6 +117,27 @@ class InventarioMaterialService
 
             return $movimiento;
         });
+    }
+
+    /**
+     * "Conteo inicial" de un material (REV-02): deja el stock IGUAL a lo
+     * contado, igual que InventarioService::registrarConteoInicial().
+     */
+    public function registrarConteoInicial(Material $material, float $contado, User $user, CarbonInterface $fecha, ?string $ubicacion = null, ?string $nota = null): MovimientoMaterial
+    {
+        if ($contado < 0) {
+            throw new InvalidArgumentException('Lo contado debe ser cero o más.');
+        }
+
+        $previo = $this->stock($material);
+        $diferencia = $contado - $previo;
+        $tipo = $diferencia >= 0 ? TipoMovimientoMaterial::INVENTARIO_INICIAL : TipoMovimientoMaterial::AJUSTE;
+        $detalle = $previo != 0 ? "Contado {$contado}; el sistema ya tenía {$previo}" : null;
+
+        return $this->registrar($material, $tipo, $diferencia, $fecha, $user,
+            ubicacion: $ubicacion,
+            nota: collect([$nota, $detalle])->filter()->join('. ') ?: null,
+        );
     }
 
     public function tieneStockNegativo(Material $material): bool

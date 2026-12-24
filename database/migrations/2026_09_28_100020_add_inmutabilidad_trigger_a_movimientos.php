@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100020_add_inmutabilidad_trigger_a_movimientos.php
+ *
+ * Migración.
+ * Solo en PostgreSQL: crea un trigger que impide UPDATE y DELETE sobre los dos kardex (los errores se corrigen con reverso). En otras bases no hace nada.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 

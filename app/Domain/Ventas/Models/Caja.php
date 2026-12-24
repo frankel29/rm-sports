@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Models/Caja.php
+ *
+ * Caja de un día. Tabla: cajas. Una sola abierta a la vez y una por fecha.
+ * Qué hace: quién la abrió y cerró y cuándo; tiene una fila por línea
+ * (CajaLinea), sus ventas y sus cambios de talla.
+ * Lo usa: CajaService, VentaService, CambioTallaService.
+ */
+
 namespace App\Domain\Ventas\Models;
 
 use App\Domain\Ventas\Enums\EstadoCaja;

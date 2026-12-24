@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100007_create_skus_table.php
+ *
+ * Migración.
+ * Crea skus (talla de producto): código, producto, talla, activo; único por producto + talla.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

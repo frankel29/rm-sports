@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/GastoMensuals/Tables/GastoMensualsTable.php
+ *
+ * Tabla de gastos mensuales: concepto, monto y línea; editar y borrar.
+ */
+
 namespace App\Filament\Resources\GastoMensuals\Tables;
 
 use App\Domain\Catalogo\Models\Responsable;

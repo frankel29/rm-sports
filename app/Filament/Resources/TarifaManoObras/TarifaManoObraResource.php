@@ -1,10 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/TarifaManoObras/TarifaManoObraResource.php
+ *
+ * Recurso Filament "Tarifas de mano de obra" (Costos).
+ */
+
 namespace App\Filament\Resources\TarifaManoObras;
 
 use App\Domain\Costeo\Models\TarifaManoObra;
 use App\Filament\Resources\TarifaManoObras\Pages\CreateTarifaManoObra;
-use App\Filament\Resources\TarifaManoObras\Pages\EditTarifaManoObra;
 use App\Filament\Resources\TarifaManoObras\Pages\ListTarifaManoObras;
 use App\Filament\Resources\TarifaManoObras\Schemas\TarifaManoObraForm;
 use App\Filament\Resources\TarifaManoObras\Tables\TarifaManoObrasTable;
@@ -51,7 +56,6 @@ class TarifaManoObraResource extends Resource
         return [
             'index' => ListTarifaManoObras::route('/'),
             'create' => CreateTarifaManoObra::route('/create'),
-            'edit' => EditTarifaManoObra::route('/{record}/edit'),
         ];
     }
 }

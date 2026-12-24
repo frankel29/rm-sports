@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Proveedors/ProveedorResource.php
+ *
+ * Recurso Filament "Proveedores" (Costos).
+ */
+
 namespace App\Filament\Resources\Proveedors;
 
 use App\Domain\Materiales\Models\Proveedor;

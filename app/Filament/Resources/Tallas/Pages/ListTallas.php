@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Tallas/Pages/ListTallas.php
+ *
+ * Página "Lista" de Tallas (Configuración).
+ * Qué hace: muestra la tabla de TallasTable y el botón Crear.
+ * BUG-08 (2026-12-22): se puede editar, pero la página Editar avisa si
+ * también lo usa la otra línea.
+ */
+
 namespace App\Filament\Resources\Tallas\Pages;
 
 use App\Filament\Resources\Tallas\TallaResource;

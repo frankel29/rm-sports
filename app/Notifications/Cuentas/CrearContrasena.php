@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Notifications/Cuentas/CrearContrasena.php
+ *
+ * Correo "Crea tu contraseña" para una cuenta creada por el administrador.
+ * Enlace firmado que vence (horas_invitacion) y sirve una sola vez.
+ */
+
 namespace App\Notifications\Cuentas;
 
 use App\Models\User;

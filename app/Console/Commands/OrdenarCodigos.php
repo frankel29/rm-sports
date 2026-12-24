@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Console/Commands/OrdenarCodigos.php
+ *
+ * Comando: php artisan codigos:ordenar [--simular]
+ * Qué hace: vuelve a armar todos los códigos (colegios, prendas, proveedores,
+ * materiales, productos, conjuntos, tallas de producto) con el estándar de la
+ * regla 17, en ese orden, dentro de una transacción. Con --simular solo
+ * muestra la tabla de cambios y no guarda.
+ * Cuándo: para ordenar datos cargados antes del estándar.
+ */
+
 namespace App\Console\Commands;
 
 use App\Domain\Catalogo\Models\Colegio;

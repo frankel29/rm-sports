@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/FaseA2/ModelosPreciosConteoTest.php
+ *
+ * Tests de productos: tallas por rango, ampliar rango, precios por talla en
+ * una acción, choque de fechas, conteo inicial una sola vez y reverso.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\PrecioVenta;

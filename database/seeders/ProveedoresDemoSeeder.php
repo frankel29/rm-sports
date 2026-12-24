@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: database/seeders/ProveedoresDemoSeeder.php
+ *
+ * Datos de ejemplo (NO producción): proveedores.
+ */
+
 namespace Database\Seeders;
 
 use App\Domain\Catalogo\Models\Responsable;

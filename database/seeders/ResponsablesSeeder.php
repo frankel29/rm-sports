@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: database/seeders/ResponsablesSeeder.php
+ *
+ * Crea o actualiza las líneas de negocio RM (deportiva) y GL (no deportiva).
+ * Es el único seeder que se corre en producción.
+ */
+
 namespace Database\Seeders;
 
 use App\Domain\Catalogo\Models\Responsable;

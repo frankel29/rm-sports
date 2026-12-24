@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Unit/Support/CodigoYFormatoTest.php
+ *
+ * Tests de Codigo (segmentos y unión) y Formato (dinero, cantidades, leer
+ * números con coma o punto).
+ */
+
 use App\Support\Codigo;
 use App\Support\Formato;
 

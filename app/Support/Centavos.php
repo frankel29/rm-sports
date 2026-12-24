@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Support/Centavos.php
+ *
+ * Cálculos de dinero en centavos enteros (nunca float para guardar).
+ * Qué hace: desde() convierte un monto a centavos, aDecimal() lo devuelve como
+ * texto con 2 decimales y repartir() divide un monto en proporción a unos pesos
+ * sin perder ni sobrar centavos (método del mayor resto).
+ * Lo usan: VentaService, CajaService, CatalogoVentaService, Formato.
+ */
+
 namespace App\Support;
 
 /**

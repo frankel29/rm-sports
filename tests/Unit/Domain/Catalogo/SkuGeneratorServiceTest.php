@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Unit/Domain/Catalogo/SkuGeneratorServiceTest.php
+ *
+ * Tests de SkuGeneratorService: rango inclusivo, idempotencia, "de cuánto en
+ * cuánto" y tallas que no son número.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

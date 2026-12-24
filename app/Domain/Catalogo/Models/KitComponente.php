@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Catalogo/Models/KitComponente.php
+ *
+ * Una pieza de un conjunto en fundas separadas (camiseta, pantaloneta, medias
+ * del interior), con su cantidad. Tabla: kit_componentes.
+ * Qué hace: además puede tener un precio fijo "dentro del conjunto" (lo que
+ * cobra la línea de la pieza, ej. medias GL a $1,50 en el interior de RM).
+ * Lo usa: KitForm (repeater), PreciosEnConjuntoRelationManager, VentaService y
+ * CatalogoVentaService.
+ */
+
 namespace App\Domain\Catalogo\Models;
 
 use Illuminate\Database\Eloquent\Model;

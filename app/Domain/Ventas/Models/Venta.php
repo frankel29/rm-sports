@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Models/Venta.php
+ *
+ * Cabecera de una venta del POS. Tabla: ventas.
+ * Qué hace: caja, fecha, vendedor, canal, estado, totales (lista, descuento,
+ * total) y datos de anulación. No tiene línea propia: una venta mezcla RM y GL
+ * y cada línea la hereda de su producto (regla 14).
+ */
+
 namespace App\Domain\Ventas\Models;
 
 use App\Domain\Inventario\Models\MovimientoInventario;

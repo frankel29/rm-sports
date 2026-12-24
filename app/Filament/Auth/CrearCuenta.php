@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Auth/CrearCuenta.php
+ *
+ * Pantalla "Crear cuenta" (en el ingreso de /vender).
+ * Qué hace: cualquiera pide una cuenta; queda PENDIENTE y sin roles hasta que el
+ * administrador general la apruebe. Limita intentos, no revela si el correo ya
+ * existe y exige contraseña de 8+ con letras y números.
+ */
+
 namespace App\Filament\Auth;
 
 use App\Support\Cuentas\GestionCuentas;

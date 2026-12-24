@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_10_21_100003_create_venta_lineas_table.php
+ *
+ * Migración.
+ * Crea venta_lineas: pieza, cabecera de conjunto o componente, con SKU, conjunto, línea, cantidad, precio, subtotal, descuento y total.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Models/PrecioMaterial.php
+ *
+ * Precio de un material con vigencia y proveedor. Tabla: precios_material.
+ * Lo usa: PrecioMaterialService, BomService (costo de materiales) y la pestaña
+ * Precios del material.
+ * Corregido BUG-03 (2026-12-22): no se edita; lo nuevo cierra la vigencia
+ * anterior y solo se borra un error de hoy (BorrarErrorDeHoy).
+ */
+
 namespace App\Domain\Materiales\Models;
 
 use Illuminate\Database\Eloquent\Model;

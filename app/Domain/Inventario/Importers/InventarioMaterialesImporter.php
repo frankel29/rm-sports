@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Inventario/Importers/InventarioMaterialesImporter.php
+ *
+ * Importador de la hoja "Inventario_materiales" de la plantilla técnica.
+ * Qué hace: registra el inventario inicial de cada material.
+ * Estado: importación fuera del menú (regla 15); código conservado.
+ */
+
 namespace App\Domain\Inventario\Importers;
 
 use App\Domain\Importacion\Support\ConvierteCeldas;

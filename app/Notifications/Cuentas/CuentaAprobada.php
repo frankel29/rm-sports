@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Notifications/Cuentas/CuentaAprobada.php
+ *
+ * Correo que avisa a la persona que el administrador aprobó su cuenta y ya
+ * puede entrar.
+ */
+
 namespace App\Notifications\Cuentas;
 
 use App\Models\User;

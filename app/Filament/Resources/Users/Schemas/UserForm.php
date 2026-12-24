@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Users/Schemas/UserForm.php
+ *
+ * Formulario de usuario: nombre, correo, roles y línea. Roles y línea también
+ * se usan al aprobar una pendiente. Línea vacía = administrador general.
+ * Impide dejar al sistema sin administrador general activo.
+ */
+
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Enums\RolUsuario;

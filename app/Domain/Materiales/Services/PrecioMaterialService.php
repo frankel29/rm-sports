@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Services/PrecioMaterialService.php
+ *
+ * Servicio de precios de materiales con vigencia.
+ * Qué hace: vigente() a una fecha; registrar() rechaza una fecha igual o
+ * anterior a un precio existente y cierra la vigencia del anterior.
+ * Lo usa: PreciosRelationManager (materiales), BomService, MaterialesImporter.
+ */
+
 namespace App\Domain\Materiales\Services;
 
 use App\Domain\Materiales\Models\Material;

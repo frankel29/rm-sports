@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Filament/GenerarSkusActionTest.php
+ *
+ * Test de la acción "Crear tallas que falten" en la tabla de productos.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

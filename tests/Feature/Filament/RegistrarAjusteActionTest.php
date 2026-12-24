@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Filament/RegistrarAjusteActionTest.php
+ *
+ * Test de la acción Ajuste en la tabla de tallas de producto.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

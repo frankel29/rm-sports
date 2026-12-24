@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Materials/Schemas/MaterialForm.php
+ *
+ * Formulario de material: nombre, tipo, unidad, composición, color, ancho,
+ * línea, activo y notas. El código lo arma el sistema.
+ */
+
 namespace App\Filament\Resources\Materials\Schemas;
 
 use App\Domain\Materiales\Enums\TipoMaterial;

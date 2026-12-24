@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: database/seeders/UsuariosDemoSeeder.php
+ *
+ * Usuarios de ejemplo (NO producción): administrador general, admins de línea,
+ * vendedor, taller y una cuenta pendiente, con contraseña "password".
+ */
+
 namespace Database\Seeders;
 
 use App\Domain\Catalogo\Models\Responsable;

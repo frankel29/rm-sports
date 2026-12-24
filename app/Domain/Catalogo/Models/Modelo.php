@@ -1,5 +1,22 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Catalogo/Models/Modelo.php
+ *
+ * Producto (en pantalla: "producto"; en código: modelo = colegio × prenda
+ * [× color/género]). Tabla: modelos.
+ * Qué hace: guarda colegio, tipo de prenda, si se fabrica o se compra,
+ * proveedor, línea RM/GL, rango de tallas y "de cuánto en cuánto"; arma su
+ * código (UEHM-CHOMPA); tiene tallas (Sku), materiales (BOM), costos de compra
+ * y, si se guarda en una funda con varias piezas (exterior), sus partes.
+ * Se filtra por la línea del usuario (FiltraPorResponsable) y no se borra si ya
+ * tiene ventas, inventario, historial o es parte de un conjunto.
+ * Corregido BUG-01 (2026-12-22): los exteriores también aparecen en
+ * Productos, marcados "Conjunto en una funda".
+ * Corregido BUG-02 (2026-12-22): el stock suma todos los movimientos de la
+ * talla, sin importar la línea guardada en cada uno.
+ */
+
 namespace App\Domain\Catalogo\Models;
 
 use App\Domain\Catalogo\Enums\Genero;

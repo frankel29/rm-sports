@@ -1,5 +1,20 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Modelos/Tables/ModelosTable.php
+ *
+ * Tabla de Productos y sus acciones.
+ * Qué hace: lista productos (también los conjuntos en una funda), filtros por
+ * colegio, línea y fabricado/comprado (recordados en la sesión), y acciones:
+ *  - Precios: precio nuevo por talla (o el mismo para todas) con vigencia.
+ *  - Conteo inicial: cantidad por talla, una sola vez por talla.
+ *  - Crear tallas que falten.
+ * Corregido BUG-01 (2026-12-22): los exteriores también aparecen en
+ * Productos, marcados "Conjunto en una funda".
+ * BUG-11 (2026-12-22): columna "Precio" (cuántas tallas no tienen precio) y
+ * filtro "Solo los que les falta precio".
+ */
+
 namespace App\Filament\Resources\Modelos\Tables;
 
 use App\Domain\Catalogo\Enums\TipoAbastecimiento;
@@ -9,9 +24,9 @@ use App\Domain\Catalogo\Models\Sku;
 use App\Domain\Catalogo\Models\Talla;
 use App\Domain\Catalogo\Services\PrecioVentaService;
 use App\Domain\Catalogo\Services\SkuGeneratorService;
-use App\Domain\Inventario\Enums\TipoMovimientoInventario;
 use App\Domain\Inventario\Enums\Ubicacion;
 use App\Domain\Inventario\Services\InventarioService;
+use App\Filament\Actions\AvisarSiFalla;
 use App\Filament\Resources\Modelos\Schemas\ModeloForm;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -29,6 +44,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,13 +58,23 @@ class ModelosTable
     public static function configure(Table $table): Table
     {
         return $table
-            // Los conjuntos en una funda (exterior) se ven en Conjuntos, no aquí.
-            ->modifyQueryUsing(fn (Builder $query) => $query->doesntHave('partes'))
+            // Los conjuntos en una funda (exterior) también se ven aquí, marcados,
+            // porque es donde la familia los busca (BUG-01). Se arman en Conjuntos.
+            ->modifyQueryUsing(fn (Builder $query) => $query
+                ->withCount(['partes', 'skus as tallas_sin_precio' => fn (Builder $skus) => self::sinPrecioVigente($skus)]))
             ->columns([
                 TextColumn::make('prenda.nombre')
                     ->label('Producto')
                     ->weight('bold')
+                    ->description(fn (Modelo $record) => $record->partes_count > 0 ? 'Conjunto en una funda' : null)
                     ->searchable(),
+                TextColumn::make('tallas_sin_precio')
+                    ->label('Precio')
+                    ->badge()
+                    ->color('warning')
+                    ->formatStateUsing(fn (int $state) => $state === 1 ? 'Falta 1 precio' : "Faltan {$state} precios")
+                    ->placeholder('Completo')
+                    ->state(fn (Modelo $record) => $record->tallas_sin_precio ?: null),
                 TextColumn::make('colegio.nombre')
                     ->label('Colegio')
                     ->searchable(),
@@ -85,6 +111,10 @@ class ModelosTable
                 SelectFilter::make('tipo_abastecimiento')
                     ->label('Se fabrica o se compra')
                     ->options(TipoAbastecimiento::class),
+                Filter::make('falta_precio')
+                    ->label('Solo los que les falta precio')
+                    ->toggle()
+                    ->query(fn (Builder $query) => $query->whereHas('skus', fn (Builder $skus) => self::sinPrecioVigente($skus))),
             ])
             // A la vista y recordados: casi siempre se trabaja un colegio a la vez.
             ->filtersLayout(FiltersLayout::AboveContent)
@@ -100,6 +130,23 @@ class ModelosTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Tallas que se siguen vendiendo y no tienen precio vigente hoy (BUG-11):
+     * en la pantalla de venta salen como "no tiene precio". Los precios se
+     * miran sin el filtro de línea: el que importa es el que ve el vendedor.
+     */
+    public static function sinPrecioVigente(Builder $skus): Builder
+    {
+        $hoy = now()->toDateString();
+
+        return $skus->where('skus.activo', true)
+            ->whereDoesntHave('preciosVenta', fn (Builder $precio) => $precio
+                ->withoutGlobalScope('responsable')
+                ->whereNull('talla_id')
+                ->whereDate('vigente_desde', '<=', $hoy)
+                ->where(fn (Builder $q) => $q->whereNull('vigente_hasta')->orWhereDate('vigente_hasta', '>=', $hoy)));
     }
 
     /**
@@ -249,12 +296,12 @@ class ModelosTable
                         $fecha = Carbon::parse($data['fecha_conteo']);
 
                         foreach ($filas as $fila) {
-                            $inventario->registrar(
+                            // REV-02: el stock queda igual a lo contado aunque ya hubiera ventas.
+                            $inventario->registrarConteoInicial(
                                 sku: $record->skus()->findOrFail($fila['sku_id']),
-                                tipo: TipoMovimientoInventario::INVENTARIO_INICIAL,
-                                cantidad: (float) $fila['cantidad'],
-                                fechaHecho: $fecha,
+                                contado: (float) $fila['cantidad'],
                                 user: auth()->user(),
+                                fecha: $fecha,
                                 ubicacion: $ubicacion,
                                 nota: $nota,
                             );
@@ -286,12 +333,12 @@ class ModelosTable
                 ModeloForm::campoDeCuantoEnCuanto()
                     ->default(fn (Modelo $record) => $record->talla_paso),
             ])
-            ->action(function (array $data, Modelo $record) {
+            ->action(function (array $data, Modelo $record, Action $action) {
                 $tallaDesde = Talla::query()->findOrFail($data['talla_desde_id']);
                 $tallaHasta = Talla::query()->findOrFail($data['talla_hasta_id']);
                 $paso = filled($data['talla_paso'] ?? null) ? (int) $data['talla_paso'] : null;
 
-                $skus = app(SkuGeneratorService::class)->generarParaModelo($record, $tallaDesde, $tallaHasta, $paso);
+                $skus = AvisarSiFalla::en($action, fn () => app(SkuGeneratorService::class)->generarParaModelo($record, $tallaDesde, $tallaHasta, $paso));
 
                 Notification::make()
                     ->title("El producto tiene {$skus->count()} talla(s)")

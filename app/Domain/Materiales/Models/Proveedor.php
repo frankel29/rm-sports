@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Models/Proveedor.php
+ *
+ * Proveedor de telas, insumos o productos de reventa. Tabla: proveedores.
+ * Qué hace: nombre, RUC, teléfono, qué provee y línea (puede ser compartido,
+ * sin línea); código en palabras (TEXTILES_PAZ). Se filtra por línea.
+ */
+
 namespace App\Domain\Materiales\Models;
 
 use App\Domain\Catalogo\Models\Responsable;

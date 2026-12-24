@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/factories/UserFactory.php
+ *
+ * Fábrica de usuarios para tests: por defecto una cuenta ACTIVA de vendedor con
+ * correo confirmado y contraseña "password". Estados: conRol(...), pendiente(),
+ * inactiva() y unverified(). Los tests le agregan la línea cuando hace falta.
+ */
+
 namespace Database\Factories;
 
 use App\Enums\EstadoCuenta;

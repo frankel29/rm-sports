@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Integracion/DiaDeVentaTest.php
+ *
+ * Test de integración de un día completo: carga → venta → anulación → conteo,
+ * con códigos y reparto RM/GL correctos.
+ */
+
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Responsable;

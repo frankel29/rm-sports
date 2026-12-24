@@ -1,3 +1,9 @@
+{{--
+    Archivo: resources/views/filament/pages/importar-plantilla.blade.php
+
+    Vista de la página de importación de Excel (fuera del menú): subir archivo,
+    previsualizar resultados por hoja y confirmar.
+--}}
 <x-filament-panels::page>
     <x-filament::section>
         <form wire:submit="previsualizar" class="space-y-4">

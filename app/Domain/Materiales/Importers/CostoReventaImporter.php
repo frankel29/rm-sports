@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Importers/CostoReventaImporter.php
+ *
+ * Importador de la hoja "Costo_reventa" de la plantilla técnica.
+ * Qué hace: registra costos de compra de productos COMPRADOS (por talla o para
+ * todas) con CostoCompraService.
+ * Estado: importación fuera del menú (regla 15); código conservado.
+ */
+
 namespace App\Domain\Materiales\Importers;
 
 use App\Domain\Catalogo\Models\Modelo;

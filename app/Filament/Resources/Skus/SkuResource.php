@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Skus/SkuResource.php
+ *
+ * Recurso Filament "Tallas de producto" (SKU). Fuera del menú: se abre desde
+ * "Historial" en la pestaña Tallas del producto. Pestañas: precios de venta y
+ * entradas y salidas.
+ */
+
 namespace App\Filament\Resources\Skus;
 
 use App\Domain\Catalogo\Models\Sku;

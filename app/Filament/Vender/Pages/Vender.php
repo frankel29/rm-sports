@@ -1,5 +1,21 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Vender/Pages/Vender.php
+ *
+ * Pantalla de venta del POS (/vender), para celular.
+ * Qué hace:
+ *  - Vender: colegio → producto → talla y queda en la lista; en el interior
+ *    pide antes la talla de las medias; "Vender solo una parte" del exterior;
+ *    cambiar el precio que se cobra; total y reparto RM/GL; Cobrar.
+ *  - "No había": anota demanda no atendida con un toque.
+ *  - Ventas de hoy: lista con anular (con motivo).
+ *  - Cambio de talla: elige producto, talla que devuelve y que lleva.
+ * La lista vive en el navegador (sesión): solo se confía en producto, talla,
+ * cantidad y precio cobrado; el precio de la hoja y el reparto los calcula
+ * VentaService.
+ */
+
 namespace App\Filament\Vender\Pages;
 
 use App\Domain\Catalogo\Models\Colegio;

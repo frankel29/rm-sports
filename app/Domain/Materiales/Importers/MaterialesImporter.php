@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Importers/MaterialesImporter.php
+ *
+ * Importador de la hoja "Materiales" de la plantilla técnica.
+ * Qué hace: crea o actualiza materiales (reconoce los ya cargados por su código
+ * estándar) y registra su precio vigente.
+ * Estado: importación fuera del menú (regla 15); código conservado.
+ */
+
 namespace App\Domain\Materiales\Importers;
 
 use App\Domain\Catalogo\Models\Responsable;

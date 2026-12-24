@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Filament/PaginasRenderizanTest.php
+ *
+ * Tests de humo: todas las listas del panel cargan para un administrador y
+ * cada rol entra solo donde le toca.
+ */
+
 use App\Domain\Catalogo\Models\Responsable;
 use App\Enums\RolUsuario;
 use App\Models\User;

@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Users/Pages/CreateUser.php
+ *
+ * Página "Nueva cuenta": crea la cuenta activa sin contraseña con
+ * GestionCuentas::crear(); a la persona le llega el correo para elegirla.
+ */
+
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;

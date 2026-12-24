@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Filament/InventarioPaginaTest.php
+ *
+ * Tests de la pantalla Inventario: carga, vendedor sin acceso, contar, rechazo
+ * de letras, llegó mercadería, visibilidad por línea y negativos en rojo.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

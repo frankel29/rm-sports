@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100018_create_movimientos_inventario_table.php
+ *
+ * Migración.
+ * Crea movimientos_inventario (kardex de productos): SKU, tipo, cantidad, costo, fecha del hecho, referencia, línea, ubicación, origen, usuario, nota y movimiento reversado (regla 6). Sin updated_at.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

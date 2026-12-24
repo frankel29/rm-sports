@@ -1,3 +1,11 @@
+{{--
+    Archivo: resources/views/filament/vender/pages/vender.blade.php
+
+    Vista de la pantalla de venta: pestañas Vender / Ventas de hoy / Cambio de
+    talla, botones de colegio, producto y talla, lista con cantidades y precio
+    editable, total con reparto RM/GL y botón Cobrar (se desactiva mientras
+    procesa para evitar dobles ventas).
+--}}
 @use('App\Support\Formato')
 <x-filament-panels::page>
     @include('filament.partials.estilos-celular')

@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: database/seeders/Concerns/SoloFueraDeProduccion.php
+ *
+ * Trait para seeders de ejemplo: se niegan a correr en producción (abrirían
+ * cuentas con contraseña "password" o mezclarían datos falsos con reales).
+ */
+
 namespace Database\Seeders\Concerns;
 
 use RuntimeException;

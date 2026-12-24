@@ -1,5 +1,18 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Catalogo/Models/Prenda.php
+ *
+ * Tipo de prenda (Chompa, Pantalón, Camiseta, Saco de lana, Exterior...).
+ * Tabla: prendas. Catálogo compartido entre líneas.
+ * Qué hace: arma su código en palabras (SACO_LANA); no se borra si ya la usa
+ * algún producto o tarifa de mano de obra.
+ * Lo usa: Modelo, TarifaManoObra, PrendaResource y el nombre que ve la familia
+ * en todas las pantallas ("Exterior", "Camiseta").
+ * BUG-08 (2026-12-22): se puede editar, pero la página Editar avisa si
+ * también lo usa la otra línea.
+ */
+
 namespace App\Domain\Catalogo\Models;
 
 use App\Domain\Catalogo\Enums\CategoriaPrenda;

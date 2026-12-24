@@ -1,5 +1,20 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Inventario/Services/PiezasSueltasService.php
+ *
+ * Productos que se guardan en una funda con varias piezas (exterior = chompa +
+ * pantalón) y sus piezas sueltas (regla 3).
+ * Qué hace:
+ *  - enteroDe(): valida que la pieza sea parte de ese producto en esa talla.
+ *  - desarmar(): al vender una parte sale 1 exterior y entran sus partes; la
+ *    parte vendida sale con la venta y la otra queda suelta.
+ *  - armar(): se confeccionó lo que faltaba: salen las sueltas y entra 1 exterior.
+ *  - sinSuPar(): lista de piezas sueltas por colegio (métrica de piezas sin par).
+ * Corregido BUG-07 (2026-12-23): estaba oculto por BUG-02; las partes de otra
+ * línea se cargan sin el filtro.
+ */
+
 namespace App\Domain\Inventario\Services;
 
 use App\Domain\Catalogo\Models\ModeloParte;
@@ -113,7 +128,16 @@ class PiezasSueltasService
     {
         $partes = ModeloParte::query()
             ->whereHas('modelo', fn ($q) => $q->when($colegioId, fn ($q) => $q->where('colegio_id', $colegioId)))
-            ->with(['modelo.prenda', 'modelo.skus', 'parte.prenda', 'parte.skus.talla'])
+            // BUG-07: las piezas pueden ser de la otra línea (son parte del exterior de
+            // esta línea): se cargan sin el filtro, como en Conjuntos.
+            ->with([
+                'modelo.prenda',
+                'modelo.skus',
+                'parte' => fn ($q) => $q->withoutGlobalScopes()->with([
+                    'prenda',
+                    'skus' => fn ($s) => $s->withoutGlobalScopes()->with('talla'),
+                ]),
+            ])
             ->get();
 
         $stock = $this->inventario->stockPorSku($partes->flatMap(fn (ModeloParte $p) => $p->parte->skus->pluck('id')));

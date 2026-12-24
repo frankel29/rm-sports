@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Models/CambioTalla.php
+ *
+ * Cambio de talla de una prenda (no hay devoluciones de dinero). Tabla:
+ * cambios_talla.
+ * Qué hace: talla devuelta y entregada, precios de ambas, diferencia cobrada y
+ * la línea dueña de la prenda (que recibe lo cobrado en su caja). Genera dos
+ * movimientos CAMBIO_TALLA. Se filtra por línea (la fija el servicio).
+ */
+
 namespace App\Domain\Ventas\Models;
 
 use App\Domain\Catalogo\Models\Responsable;

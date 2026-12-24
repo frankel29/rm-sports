@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Users/Tables/UsersTable.php
+ *
+ * Tabla de usuarios y sus acciones: Aprobar (con roles y línea), Rechazar
+ * (borra la pendiente), Reenviar correo, Editar, Desactivar (cierra sus
+ * sesiones) y Reactivar. No hay borrar.
+ */
+
 namespace App\Filament\Resources\Users\Tables;
 
 use App\Enums\EstadoCuenta;

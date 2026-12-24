@@ -1,5 +1,21 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Catalogo/Services/PrecioVentaService.php
+ *
+ * Servicio de precios de venta (SKU, conjunto, pieza dentro de conjunto).
+ * Qué hace:
+ *  - vigente(): precio que aplica a una fecha (para conjuntos, primero el de la
+ *    talla y si no, el general).
+ *  - registrar(): precio nuevo; rechaza si ya hay uno desde esa fecha o
+ *    posterior y cierra la vigencia del anterior (regla 9).
+ *  - centavos(), centavosPorSku(), centavosDeConjunto(): precios con IVA en
+ *    centavos para la venta y el catálogo del POS.
+ *  - calcularConIva(): suma el IVA vigente si el precio no lo incluye.
+ * Ojo: PrecioVenta se filtra por línea; fuera de AlcanceResponsable::ignorar()
+ * un admin de línea no ve precios de la otra línea.
+ */
+
 namespace App\Domain\Catalogo\Services;
 
 use App\Domain\Catalogo\Models\Kit;
@@ -59,7 +75,8 @@ class PrecioVentaService
         }
 
         $etiqueta = $vendible instanceof KitComponente
-            ? "La pieza {$vendible->modelo->codigo} del conjunto"
+            // La pieza puede ser de la otra línea (medias GL en el interior RM): sin filtro (REV-04).
+            ? 'La pieza '.($vendible->modelo()->withoutGlobalScopes()->with('prenda')->first()?->prenda?->nombre ?? '').' del conjunto'
             : $vendible->codigo.($talla ? " talla {$talla->codigo}" : '');
 
         if ($this->deTalla($vendible->preciosVenta(), $talla)->whereDate('vigente_desde', '>=', $vigenteDesde)->exists()) {

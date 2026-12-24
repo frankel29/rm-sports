@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Importacion/Support/LectorExcel.php
+ *
+ * Lee un .xlsx con PhpSpreadsheet en modo "solo datos" y entrega cada hoja
+ * como filas asociativas por nombre de columna. Ignora fórmulas y formatos.
+ * Estado: importación fuera del menú; código conservado.
+ */
+
 namespace App\Domain\Importacion\Support;
 
 use PhpOffice\PhpSpreadsheet\IOFactory;

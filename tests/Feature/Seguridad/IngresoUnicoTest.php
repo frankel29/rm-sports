@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Seguridad/IngresoUnicoTest.php
+ *
+ * Tests del ingreso único: a dónde llega cada rol, redirección del vendedor,
+ * página pendiente del admin, cabeceras de seguridad y correos únicos.
+ */
+
 use App\Enums\RolUsuario;
 use App\Filament\Auth\Entrar;
 use App\Filament\Resources\Users\Pages\CreateUser;

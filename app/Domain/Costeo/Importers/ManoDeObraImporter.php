@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Costeo/Importers/ManoDeObraImporter.php
+ *
+ * Importador de la hoja "Mano_de_obra" de la plantilla técnica (Excel).
+ * Qué hace: registra tarifas de mano de obra por prenda y operación, con forma
+ * de pago y vigencia desde la fecha de importación.
+ * Estado: importación fuera del menú (regla 15); código conservado.
+ */
+
 namespace App\Domain\Costeo\Importers;
 
 use App\Domain\Catalogo\Models\Prenda;

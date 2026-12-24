@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100012_create_materiales_table.php
+ *
+ * Migración.
+ * Crea materiales: código, nombre, tipo, unidad, composición, color, ancho, línea, activo y notas (regla 4).
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

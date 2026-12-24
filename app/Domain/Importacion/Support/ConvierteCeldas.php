@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Importacion/Support/ConvierteCeldas.php
+ *
+ * Ayudas para leer celdas de Excel (números, fechas, textos, sí/no) de forma
+ * tolerante. Lo usan todos los importadores de hoja.
+ * Estado: importación fuera del menú; código conservado.
+ */
+
 namespace App\Domain\Importacion\Support;
 
 use DateTimeInterface;

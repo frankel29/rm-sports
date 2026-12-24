@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: database/seeders/CatalogoDemoSeeder.php
+ *
+ * Datos de ejemplo (NO producción): colegios, tipos de prenda, tallas,
+ * productos con sus tallas, conjuntos y precios para probar el sistema.
+ */
+
 namespace Database\Seeders;
 
 use App\Domain\Catalogo\Enums\CategoriaPrenda;

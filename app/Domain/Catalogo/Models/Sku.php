@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Catalogo/Models/Sku.php
+ *
+ * Talla de un producto (SKU = producto × talla, la unidad que se cuenta y se
+ * vende; regla 1). Tabla: skus.
+ * Qué hace: arma su código PRODUCTO-TALLA (UEHM-CHOMPA-34); tiene movimientos
+ * de inventario y precios. No tiene columna de línea: se filtra por la línea
+ * de su producto con un scope propio (solo modelos de la línea del usuario).
+ * No se borra si ya tiene movimientos, ventas, cambios o demanda anotada.
+ */
+
 namespace App\Domain\Catalogo\Models;
 
 use App\Domain\Inventario\Models\MovimientoInventario;

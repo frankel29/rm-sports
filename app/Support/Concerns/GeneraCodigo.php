@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Support/Concerns/GeneraCodigo.php
+ *
+ * Trait: el registro arma su código al crearse según su codigoBase() y lo
+ * vuelve único; regenerarCodigo() lo rehace para datos antiguos (codigos:ordenar).
+ */
+
 namespace App\Support\Concerns;
 
 use App\Support\Codigo;

@@ -1,7 +1,7 @@
 # Guía de despliegue a producción
 
 Despliegue limpio en una VM Ubuntu con Docker: AWS Lightsail 1 GB ($7/mes,
-Ohio us-east-2, IP 3.145.231.26). En Lightsail se puede crecer (snapshot → instancia de 2 GB) pero
+Ohio us-east-2, IP estática: en la consola de Lightsail y en `~/.rmsports-servidor` de tu PC, nunca en el repositorio). En Lightsail se puede crecer (snapshot → instancia de 2 GB) pero
 no achicar, por eso se empieza en 1 GB.
 Dirección: https://app.rmsports-lat.com (dominio en Cloudflare).
 El repositorio es público: aquí no van contraseñas ni datos reales; los
@@ -77,6 +77,7 @@ DB_USERNAME=rm_sports
 DB_PASSWORD=<generada, ver abajo>
 
 SESSION_SECURE_COOKIE=true
+QUEUE_CONNECTION=sync              # sin worker: el código de dos pasos de Filament va en cola y se quedaría sin enviar
 
 MAIL_MAILER=smtp
 MAIL_HOST=smtp-relay.brevo.com
@@ -136,25 +137,42 @@ enlace para elegir su contraseña (72 horas; "Reenviar correo" si vence).
 ## 7. Respaldos (antes de cargar datos reales)
 
 - Lightsail: activa **snapshots automáticos** diarios de la instancia.
-- Copia de la base cada noche (en `crontab -e` del usuario `ubuntu`):
+- Copia de la base cada noche con `deploy/respaldar.sh` (guarda 7, uno por
+  día de la semana, en `/home/ubuntu/respaldos`; si el volcado sale
+  incompleto no reemplaza el anterior). Corre a las 02:00 Ecuador, antes del
+  snapshot de las 03:00, así el snapshot también se lleva los respaldos:
 
-```cron
-0 3 * * * cd /opt/rm-sports && docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip > /home/ubuntu/respaldo-$(date +\%a).sql.gz
+```bash
+cp /opt/rm-sports/deploy/respaldar.sh ~/respaldar.sh && chmod +x ~/respaldar.sh
+~/respaldar.sh                       # el primero, a mano
+(crontab -l 2>/dev/null; echo '0 7 * * * /home/ubuntu/respaldar.sh >> /home/ubuntu/respaldos/respaldos.log 2>&1') | crontab -
 ```
 
-  Guarda los últimos 7 días (uno por día de la semana). De vez en cuando
-  baja uno a tu equipo (`scp`): si se pierde el servidor, se pierden también
-  los respaldos que están en él.
-- Prueba una restauración una vez antes de confiar en ellos (en una base
-  temporal, sin tocar la real; cambia `Mon` por el día del respaldo):
+  Revisar que corre: `tail ~/respaldos/respaldos.log` (una línea `OK` por noche).
+- Una vez por semana baja uno a tu equipo: si se pierde el servidor o la
+  cuenta de AWS, se pierden también los respaldos y snapshots que están ahí.
+  Desde tu PC (Git Bash):
+
+```bash
+scp -i ~/.ssh/rmsports_azure "$(cat ~/.rmsports-servidor):respaldos/*.sql.gz" ~/respaldos-rmsports/
+```
+
+- Prueba de restauración (hecha el 2026-11-03: conteos idénticos). Repetirla
+  de vez en cuando, en una base temporal sin tocar la real; cambia `Wed` por
+  el día del respaldo:
 
 ```bash
 cd /opt/rm-sports; C="docker compose -f docker-compose.prod.yml exec -T db sh -c"
-$C 'createdb -U "$POSTGRES_USER" prueba'
-gunzip -c ~/respaldo-Mon.sql.gz | $C 'psql -q -U "$POSTGRES_USER" prueba'
-$C 'psql -U "$POSTGRES_USER" prueba -c "select count(*) from users"'
-$C 'dropdb -U "$POSTGRES_USER" prueba'
+$C 'createdb -U "$POSTGRES_USER" prueba' </dev/null
+gunzip -c ~/respaldos/respaldo-Wed.sql.gz | $C 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" prueba'
+$C 'psql -U "$POSTGRES_USER" prueba -c "select count(*) from colegios"' </dev/null
+$C 'dropdb -U "$POSTGRES_USER" prueba' </dev/null
 ```
+
+- Restaurar de verdad (solo si se dañó la base): snapshot manual primero,
+  luego `docker compose -f docker-compose.prod.yml stop app`, `dropdb` +
+  `createdb` de la base real, el `gunzip | psql` de arriba hacia ella, y
+  `start app`.
 
 ## Actualizar después
 

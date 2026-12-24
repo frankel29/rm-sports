@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Importers/ConsumoPorPrendaImporter.php
+ *
+ * Importador de la hoja "Consumo_por_prenda" (BOM) de la plantilla técnica.
+ * Qué hace: crea o reemplaza líneas de BOM por producto, material y talla
+ * usando BomService.
+ * Estado: importación fuera del menú (regla 15); código conservado.
+ */
+
 namespace App\Domain\Materiales\Importers;
 
 use App\Domain\Catalogo\Models\Modelo;

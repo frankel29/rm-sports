@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: database/seeders/CosteoDemoSeeder.php
+ *
+ * Datos de ejemplo (NO producción): tarifas de mano de obra y gastos mensuales.
+ */
+
 namespace Database\Seeders;
 
 use App\Domain\Catalogo\Models\Prenda;

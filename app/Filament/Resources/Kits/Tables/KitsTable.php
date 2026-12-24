@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Kits/Tables/KitsTable.php
+ *
+ * Tabla de conjuntos en fundas separadas (casi no se usa: ListKits redirige a
+ * Conjuntos). Columnas nombre, colegio, código, línea y activo.
+ */
+
 namespace App\Filament\Resources\Kits\Tables;
 
 use App\Domain\Catalogo\Models\Responsable;

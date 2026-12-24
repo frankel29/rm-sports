@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Inventario/Models/MovimientoMaterial.php
+ *
+ * Movimiento del kardex de materiales. Tabla: movimientos_material.
+ * Qué hace: igual que MovimientoInventario pero para telas e insumos; cantidad
+ * con 4 decimales. Inmutable y filtrado por línea (copiada del material).
+ * Lo usa: InventarioMaterialService, MaterialsTable (kardex, conteo, ajuste).
+ */
+
 namespace App\Domain\Inventario\Models;
 
 use App\Domain\Catalogo\Models\Responsable;
@@ -26,6 +35,15 @@ class MovimientoMaterial extends Model
     protected static function heredaResponsable(): bool
     {
         return true;
+    }
+
+    /**
+     * Se lee siempre desde su material (ya filtrado por su línea): el stock es la suma de TODOS sus
+     * movimientos, sin importar la línea guardada en cada uno (BUG-02).
+     */
+    protected static function filtraLectura(): bool
+    {
+        return false;
     }
 
     protected $fillable = [

@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Unit/Domain/Catalogo/CodigoColegioTest.php
+ *
+ * Tests del código de colegio (UE + iniciales, sin repetir) y su vista previa
+ * en el formulario.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Enums\RolUsuario;
 use App\Filament\Resources\Colegios\Pages\CreateColegio;

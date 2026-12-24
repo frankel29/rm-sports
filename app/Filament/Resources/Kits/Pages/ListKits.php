@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Kits/Pages/ListKits.php
+ *
+ * Lista antigua de conjuntos: redirige siempre a la pantalla Conjuntos.
+ */
+
 namespace App\Filament\Resources\Kits\Pages;
 
 use App\Filament\Pages\Conjuntos;

@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Models/DemandaNoAtendida.php
+ *
+ * Lo que un cliente pidió y no había (regla 11). Tabla: demandas_no_atendidas.
+ * Qué hace: producto, talla (y SKU si existe), cantidad, canal, fecha y
+ * usuario. Es la señal de demanda para la fase 2. Se filtra por línea.
+ * Lo usa: DemandaService y el botón "No había" de la pantalla de venta.
+ */
+
 namespace App\Domain\Ventas\Models;
 
 use App\Domain\Catalogo\Models\Modelo;

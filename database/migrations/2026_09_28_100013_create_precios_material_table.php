@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100013_create_precios_material_table.php
+ *
+ * Migración.
+ * Crea precios_material: precio del material con proveedor y vigencia. La base no deja borrar un material con precios.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

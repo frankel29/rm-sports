@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Skus/Schemas/SkuForm.php
+ *
+ * Formulario de talla de producto: producto, talla, código (automático) y
+ * activo.
+ */
+
 namespace App\Filament\Resources\Skus\Schemas;
 
 use App\Filament\Forms\CampoCodigo;

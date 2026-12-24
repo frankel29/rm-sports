@@ -1,5 +1,19 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Services/CatalogoVentaService.php
+ *
+ * Lo que ve el vendedor en la pantalla de venta.
+ * Qué hace: colegios con productos activos; por colegio, sus productos y
+ * conjuntos con cada talla, precio (con IVA) y cuántos quedan, piezas que se
+ * eligen aparte (medias del interior) y partes vendibles por separado
+ * (chompa/pantalón del exterior). Ignora la línea del usuario (vende RM y GL).
+ * Guarda el resultado en caché mientras no cambien precios, productos ni
+ * movimientos.
+ * Corregido BUG-05 (2026-12-22): la versión de la caché ve todos los
+ * movimientos.
+ */
+
 namespace App\Domain\Ventas\Services;
 
 use App\Domain\Catalogo\Models\Colegio;

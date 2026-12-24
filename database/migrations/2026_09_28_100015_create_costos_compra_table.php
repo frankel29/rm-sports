@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100015_create_costos_compra_table.php
+ *
+ * Migración.
+ * Crea costos_compra: costo de compra de un producto comprado, por talla o general, con proveedor, vigencia y línea.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_10_21_100001_create_cajas_table.php
+ *
+ * Migración.
+ * Crea cajas (una por día, abierta/cerrada) y caja_lineas (una por línea de negocio con inicial, vendido, esperado, contado y diferencia).
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

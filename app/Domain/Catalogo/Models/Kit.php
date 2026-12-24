@@ -1,5 +1,17 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Catalogo/Models/Kit.php
+ *
+ * Conjunto "en fundas separadas" (interior, terno jean). Tabla: kits.
+ * Qué hace: agrupa productos que tienen funda propia y se venden juntos o
+ * sueltos. No tiene stock propio (regla 3): su disponibilidad es el mínimo de
+ * sus piezas. Tiene línea dueña (responsable_id), precios propios por talla y
+ * código COLEGIO-NOMBRE (UEHM-INTERIOR). Se filtra por línea
+ * (FiltraPorResponsable). No se borra si ya se vendió.
+ * Lo usa: KitResource, Conjuntos, CatalogoVentaService, VentaService.
+ */
+
 namespace App\Domain\Catalogo\Models;
 
 use App\Support\Codigo;

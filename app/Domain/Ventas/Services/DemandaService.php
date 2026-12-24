@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Services/DemandaService.php
+ *
+ * Servicio de demanda no atendida.
+ * Qué hace: registra producto + talla (+ SKU si existe), cantidad y canal, con
+ * la línea del producto. Lo usa el botón "No había" de la pantalla de venta.
+ */
+
 namespace App\Domain\Ventas\Services;
 
 use App\Domain\Catalogo\Models\Modelo;

@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/0001_01_01_000002_create_jobs_table.php
+ *
+ * Migración.
+ * Crea jobs, job_batches y failed_jobs (base de Laravel). En producción QUEUE_CONNECTION=sync: no hay worker.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

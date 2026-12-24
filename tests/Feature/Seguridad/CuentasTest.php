@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Seguridad/CuentasTest.php
+ *
+ * Tests de cuentas: estados, registro con aprobación, invitación sin
+ * contraseña, olvido de contraseña, último administrador general protegido,
+ * dos pasos por correo y seeders bloqueados en producción.
+ */
+
 use App\Enums\EstadoCuenta;
 use App\Enums\RolUsuario;
 use App\Filament\Auth\CrearCuenta;

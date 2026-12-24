@@ -1,3 +1,9 @@
+{{--
+    Archivo: resources/views/cuenta/mensaje.blade.php
+
+    Página de mensaje tras un enlace de correo (correo confirmado, contraseña
+    guardada, enlace ya usado), con botón para entrar si corresponde.
+--}}
 @extends('cuenta.layout')
 
 @section('contenido')

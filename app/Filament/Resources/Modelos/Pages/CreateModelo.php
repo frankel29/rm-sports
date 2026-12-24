@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Modelos/Pages/CreateModelo.php
+ *
+ * Página "Crear producto": al guardar crea las tallas del rango elegido
+ * (SkuGeneratorService::sincronizarRango) y avisa cuántas creó.
+ */
+
 namespace App\Filament\Resources\Modelos\Pages;
 
 use App\Domain\Catalogo\Services\SkuGeneratorService;

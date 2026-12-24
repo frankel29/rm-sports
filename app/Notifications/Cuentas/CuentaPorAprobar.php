@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Notifications/Cuentas/CuentaPorAprobar.php
+ *
+ * Correo al administrador general: alguien confirmó su correo y espera que
+ * aprueben su cuenta.
+ */
+
 namespace App\Notifications\Cuentas;
 
 use App\Filament\Resources\Users\UserResource;

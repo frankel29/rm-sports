@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Inventario/Enums/TipoMovimientoInventario.php
+ *
+ * Tipos de movimiento del kardex de productos (regla 6): inventario inicial,
+ * confección, compra, venta, devolución, cambio de talla, ajuste, reverso
+ * (anulación) y, para productos en una funda, DESARME (se vendió una parte) y
+ * ARMADO (se completó con la pieza que faltaba).
+ * Lo usa: InventarioService, VentaService, PiezasSueltasService, kardex.
+ */
+
 namespace App\Domain\Inventario\Enums;
 
 use Filament\Support\Contracts\HasLabel;

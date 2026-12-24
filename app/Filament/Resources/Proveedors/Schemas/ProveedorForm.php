@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Proveedors/Schemas/ProveedorForm.php
+ *
+ * Formulario de proveedor: nombre, RUC, teléfono, qué provee, línea, activo y
+ * notas.
+ */
+
 namespace App\Filament\Resources\Proveedors\Schemas;
 
 use App\Filament\Forms\CampoCodigo;

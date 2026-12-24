@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Vender/VenderUnaParteTest.php
+ *
+ * Tests de vender una parte del exterior (chompa sola, desarme automático,
+ * pantalón suelto) y de armar desde Inventario.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\ModeloParte;

@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Unit/Domain/Materiales/BomServiceTest.php
+ *
+ * Tests de BomService: comprados sin BOM, talla específica gana a la general,
+ * idempotencia y costo de materiales.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

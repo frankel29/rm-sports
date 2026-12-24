@@ -1,3 +1,10 @@
+{{--
+    Archivo: resources/views/filament/pages/conjuntos.blade.php
+
+    Vista de la pantalla Conjuntos: filtro por colegio y tarjetas por conjunto
+    (nombre, línea, "en una funda"/"en fundas separadas", piezas). Los de otra
+    línea se muestran sin enlace ("lo administra GL").
+--}}
 <x-filament-panels::page>
     @include('filament.partials.estilos-celular')
 
@@ -35,6 +42,9 @@
                             @unless ($conjunto['activo'])
                                 · desactivado
                             @endunless
+                            @if ($conjunto['sin_precio'] > 0)
+                                · <b style="color: #b45309">{{ $conjunto['sin_precio'] === 1 ? 'falta 1 precio' : "faltan {$conjunto['sin_precio']} precios" }}</b>
+                            @endif
                             @unless ($conjunto['url'])
                                 · lo administra {{ $conjunto['linea'] }}
                             @endunless

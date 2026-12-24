@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Auth/Entrar.php
+ *
+ * Pantalla "Entrar": un solo ingreso para /vender y /admin.
+ * Qué hace: deja entrar solo cuentas ACTIVAS que puedan vender (vendedores y
+ * administradores); a quien acertó la contraseña le explica por qué no entra
+ * (pendiente, sin confirmar correo, desactivada).
+ */
+
 namespace App\Filament\Auth;
 
 use App\Enums\EstadoCuenta;

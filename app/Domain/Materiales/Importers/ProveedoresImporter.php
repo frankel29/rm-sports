@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Importers/ProveedoresImporter.php
+ *
+ * Importador de la hoja "Proveedores" de la plantilla técnica.
+ * Qué hace: crea o actualiza proveedores por nombre.
+ * Estado: importación fuera del menú (regla 15); código conservado.
+ */
+
 namespace App\Domain\Materiales\Importers;
 
 use App\Domain\Catalogo\Models\Responsable;

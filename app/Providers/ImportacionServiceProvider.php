@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Providers/ImportacionServiceProvider.php
+ *
+ * Registra los servicios de la importación de Excel: la memoria de códigos y
+ * ImportarPlantillaService con un importador por hoja de la plantilla técnica.
+ * Estado: importación fuera del menú (regla 15); código conservado.
+ */
+
 namespace App\Providers;
 
 use App\Domain\Costeo\Importers\GastosMensualesImporter;

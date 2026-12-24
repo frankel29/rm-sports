@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Responsables/ResponsableResource.php
+ *
+ * Recurso Filament "Líneas" (Configuración): RM, GL. Solo el administrador
+ * general entra (regla 14: catálogo, no enum).
+ */
+
 namespace App\Filament\Resources\Responsables;
 
 use App\Domain\Catalogo\Models\Responsable;

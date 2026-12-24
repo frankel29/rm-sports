@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: database/seeders/MaterialesDemoSeeder.php
+ *
+ * Datos de ejemplo (NO producción): materiales con precios y líneas de BOM.
+ */
+
 namespace Database\Seeders;
 
 use App\Domain\Catalogo\Models\Modelo;

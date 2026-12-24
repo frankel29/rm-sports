@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Materiales/Services/CostoCompraService.php
+ *
+ * Servicio de costos de compra de productos COMPRADOS.
+ * Qué hace: vigente() busca el costo de la talla y si no, el general;
+ * registrar() crea uno nuevo y cierra la vigencia del anterior; rechaza
+ * productos FABRICADOS (usan BOM).
+ * Ojo: no rechaza fechas anteriores a un costo ya registrado (los precios sí).
+ */
+
 namespace App\Domain\Materiales\Services;
 
 use App\Domain\Catalogo\Models\Modelo;
@@ -47,6 +57,16 @@ class CostoCompraService
     ): CostoCompra {
         if ($modelo->esFabricado()) {
             throw new InvalidArgumentException('Un modelo FABRICADO no tiene costo de compra; use el BOM.');
+        }
+
+        $posterior = CostoCompra::query()
+            ->where('modelo_id', $modelo->id)
+            ->when($talla, fn ($q) => $q->where('talla_id', $talla->id), fn ($q) => $q->whereNull('talla_id'))
+            ->whereDate('vigente_desde', '>=', $vigenteDesde)
+            ->exists();
+
+        if ($posterior) {
+            throw new InvalidArgumentException("Ya hay un costo desde {$vigenteDesde->format('d/m/Y')} o una fecha posterior; usa una fecha más reciente.");
         }
 
         $anterior = $this->buscar($modelo, $talla?->id, $vigenteDesde);

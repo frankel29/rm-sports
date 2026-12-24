@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Notifications/Cuentas/YaTieneCuenta.php
+ *
+ * Correo al dueño de un correo con el que alguien intentó registrarse otra vez
+ * (en pantalla se muestra lo mismo que un registro nuevo para no revelar qué
+ * correos existen).
+ */
+
 namespace App\Notifications\Cuentas;
 
 use App\Models\User;

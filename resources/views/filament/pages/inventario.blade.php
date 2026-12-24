@@ -1,3 +1,10 @@
+{{--
+    Archivo: resources/views/filament/pages/inventario.blade.php
+
+    Vista de la pantalla Inventario: pestañas Cuánto hay / Contar / Llegó
+    mercadería, elección de colegio y producto, chips por talla (rojo =
+    negativo), tabla para escribir cantidades y lista de piezas sin su par.
+--}}
 @use('App\Support\Formato')
 <x-filament-panels::page>
     @include('filament.partials.estilos-celular')

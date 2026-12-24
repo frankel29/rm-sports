@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: tests/Unit/Support/FiltraPorResponsableTest.php
+ *
+ * Tests del filtro por línea: admin general ve todo, admin de línea ve lo suyo
+ * y lo compartido, no crea ni mueve registros a la otra línea, SKUs filtrados
+ * por su producto y sin filtro fuera de una sesión.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

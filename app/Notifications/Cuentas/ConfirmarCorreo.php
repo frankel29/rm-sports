@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Notifications/Cuentas/ConfirmarCorreo.php
+ *
+ * Correo "Confirma tu correo" para quien se registró solo. Lleva un enlace
+ * firmado que vence (config/cuentas.php: horas_confirmar_correo).
+ */
+
 namespace App\Notifications\Cuentas;
 
 use App\Models\User;

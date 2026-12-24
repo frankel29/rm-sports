@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_10_06_210001_add_responsable_id_a_users.php
+ *
+ * Migración.
+ * Agrega a users la línea (responsable_id, opcional). Sin línea = administrador general.
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

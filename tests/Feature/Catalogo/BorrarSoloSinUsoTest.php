@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Catalogo/BorrarSoloSinUsoTest.php
+ *
+ * Tests: lo que ya se usó no se borra (regla 18) y lo que no se usó se borra
+ * con sus dependientes (producto, colegio, conjunto).
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Kit;
 use App\Domain\Catalogo\Models\Modelo;

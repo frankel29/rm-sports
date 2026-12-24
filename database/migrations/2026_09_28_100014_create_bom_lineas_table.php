@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: database/migrations/2026_09_28_100014_create_bom_lineas_table.php
+ *
+ * Migración.
+ * Crea bom_lineas: material, cantidad y unidad por producto; talla NULL = todas (regla 5).
+ * Reversible: down() deshace exactamente lo que hace up().
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

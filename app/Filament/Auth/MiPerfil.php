@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Auth/MiPerfil.php
+ *
+ * Pantalla "Mi perfil": cada persona cambia su nombre y su contraseña (pide la
+ * actual). El correo lo cambia el administrador general; los dos pasos no se
+ * apagan aquí.
+ */
+
 namespace App\Filament\Auth;
 
 use Filament\Auth\Pages\EditProfile;

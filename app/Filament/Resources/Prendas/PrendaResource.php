@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Prendas/PrendaResource.php
+ *
+ * Recurso Filament "Tipos de prenda" (Configuración).
+ * BUG-08 (2026-12-22): se puede editar, pero la página Editar avisa si
+ * también lo usa la otra línea.
+ */
+
 namespace App\Filament\Resources\Prendas;
 
 use App\Domain\Catalogo\Models\Prenda;

@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/GastoMensuals/Pages/ListGastoMensuals.php
+ *
+ * Página "Lista" de Gastos mensuales (Costos).
+ * Qué hace: muestra la tabla de GastoMensualsTable y el botón Crear.
+ */
+
 namespace App\Filament\Resources\GastoMensuals\Pages;
 
 use App\Filament\Resources\GastoMensuals\GastoMensualResource;

@@ -1,5 +1,15 @@
 <?php
 
+/*
+ * Archivo: app/Domain/Ventas/Services/CambioTallaService.php
+ *
+ * Servicio de cambios de talla.
+ * Qué hace: solo entre tallas del mismo producto; cobra la diferencia si la
+ * talla nueva es más cara y nunca devuelve dinero; registra el cambio y los
+ * dos movimientos (entra la devuelta, sale la entregada). Exige caja abierta.
+ * Lo usa: la pestaña "Cambio de talla" de la pantalla de venta.
+ */
+
 namespace App\Domain\Ventas\Services;
 
 use App\Domain\Catalogo\Models\Sku;

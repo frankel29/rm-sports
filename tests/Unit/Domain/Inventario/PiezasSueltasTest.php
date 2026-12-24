@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * Archivo: tests/Unit/Domain/Inventario/PiezasSueltasTest.php
+ *
+ * Tests de PiezasSueltasService: desarmar al vender una parte, anular, vender
+ * la suelta, validar piezas, contar sin par y armar.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

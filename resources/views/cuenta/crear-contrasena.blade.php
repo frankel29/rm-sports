@@ -1,3 +1,9 @@
+{{--
+    Archivo: resources/views/cuenta/crear-contrasena.blade.php
+
+    Formulario "Crea tu contraseña" que se abre desde el correo de invitación
+    (CuentaController). Usa cuenta/layout.
+--}}
 @extends('cuenta.layout', ['titulo' => 'Crea tu contraseña'])
 
 @section('contenido')

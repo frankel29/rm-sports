@@ -1,5 +1,11 @@
 <?php
 
+/*
+ * Archivo: tests/Feature/Filament/TallasPaginaTest.php
+ *
+ * Test de la tabla de tallas: muestra en qué tipos de prenda se usa cada talla.
+ */
+
 use App\Domain\Catalogo\Models\Colegio;
 use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Prenda;

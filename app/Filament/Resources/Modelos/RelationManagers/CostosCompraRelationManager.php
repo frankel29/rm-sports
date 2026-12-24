@@ -1,21 +1,36 @@
 <?php
 
+/*
+ * Archivo: app/Filament/Resources/Modelos/RelationManagers/CostosCompraRelationManager.php
+ *
+ * Pestaña "Costos de compra" (solo productos comprados): costo por talla o para
+ * todas, proveedor, vigencia y línea.
+ * Pasa por CostoCompraService (cierra el costo anterior). Corregido BUG-03
+ * (2026-12-22): no se edita; lo nuevo cierra la vigencia anterior y solo se
+ * borra un error de hoy (BorrarErrorDeHoy).
+ */
+
 namespace App\Filament\Resources\Modelos\RelationManagers;
 
 use App\Domain\Catalogo\Models\Modelo;
+use App\Domain\Catalogo\Models\Responsable;
+use App\Domain\Catalogo\Models\Talla;
+use App\Domain\Materiales\Models\Proveedor;
+use App\Domain\Materiales\Services\CostoCompraService;
+use App\Filament\Actions\BorrarErrorDeHoy;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use InvalidArgumentException;
 
 class CostosCompraRelationManager extends RelationManager
 {
@@ -46,8 +61,6 @@ class CostosCompraRelationManager extends RelationManager
                 DatePicker::make('vigente_desde')
                     ->label('Vigente desde')
                     ->required(),
-                DatePicker::make('vigente_hasta')
-                    ->label('Vigente hasta'),
                 Select::make('responsable_id')
                     ->label('Línea')
                     ->relationship('responsable', 'codigo')
@@ -56,6 +69,22 @@ class CostosCompraRelationManager extends RelationManager
                     ->label('Notas')
                     ->columnSpanFull(),
             ]);
+    }
+
+    /**
+     * Un error del servicio (fecha anterior a otro costo) se muestra como
+     * aviso, no como pantalla rota.
+     */
+    private static function intentar(CreateAction $action, callable $paso): mixed
+    {
+        try {
+            return $paso();
+        } catch (InvalidArgumentException $e) {
+            Notification::make()->title('No se guardó')->body($e->getMessage())->danger()->send();
+            $action->halt();
+        }
+
+        return null;
     }
 
     public function table(Table $table): Table
@@ -79,15 +108,23 @@ class CostosCompraRelationManager extends RelationManager
                     ->date()
                     ->placeholder('Vigente'),
             ])
+            // Regla 9: un costo nuevo cierra el anterior (CostoCompraService); no
+            // se edita y solo se borra un error de hoy.
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()
+                    ->label('Registrar nuevo costo')
+                    ->using(fn (array $data, CreateAction $action) => static::intentar($action, fn () => app(CostoCompraService::class)->registrar(
+                        modelo: $this->getOwnerRecord(),
+                        costo: (float) $data['costo'],
+                        vigenteDesde: Carbon::parse($data['vigente_desde']),
+                        responsable: Responsable::query()->findOrFail($data['responsable_id']),
+                        talla: filled($data['talla_id'] ?? null) ? Talla::query()->find($data['talla_id']) : null,
+                        proveedor: filled($data['proveedor_id'] ?? null) ? Proveedor::query()->find($data['proveedor_id']) : null,
+                        notas: $data['notas'] ?? null,
+                    ))),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->toolbarActions([
-                DeleteBulkAction::make(),
+                BorrarErrorDeHoy::make(['modelo_id', 'talla_id']),
             ]);
     }
 }
