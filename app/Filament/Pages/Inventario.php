@@ -23,6 +23,7 @@ use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\Sku;
 use App\Domain\Inventario\Services\InventarioService;
 use App\Domain\Inventario\Services\PiezasSueltasService;
+use App\Support\NombreProducto;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -101,8 +102,11 @@ class Inventario extends Page
 
         $stock = app(InventarioService::class)->stockPorSku($modelos->flatMap->skus->pluck('id'));
 
+        // REV-21: dos productos del mismo tipo en el colegio no se ven iguales.
+        $nombres = NombreProducto::paraLista($modelos);
+
         return $modelos
-            ->map(function (Modelo $modelo) use ($stock) {
+            ->map(function (Modelo $modelo) use ($stock, $nombres) {
                 $tallas = $modelo->skus
                     ->sortBy(fn (Sku $sku) => $sku->talla->orden)
                     ->map(fn (Sku $sku) => [
@@ -115,7 +119,7 @@ class Inventario extends Page
 
                 return [
                     'id' => $modelo->id,
-                    'nombre' => $modelo->prenda->nombre,
+                    'nombre' => $nombres[$modelo->id],
                     'linea' => $modelo->responsable->codigo,
                     'se_fabrica' => $modelo->esFabricado(),
                     'es_conjunto' => $modelo->partes_count > 0,

@@ -34,7 +34,9 @@ Fecha: 2026-12-23 · No se cambió código de la aplicación. Los arreglos esper
 
 Tests: 401; 366 pasan. Los 35 que fallan son de las tandas 2 y 3 (REV-12, 15–21, 23, 27, 28, 30, 32–34).
 
-**Tanda 2 (después de publicar):** REV-12, 15, 16, 17, 18, 19, 20, 21, 23, 27, 28, 30, 31, 32.
+**REV-21 hecho (2026-12-23):** `NombreProducto` agrega color o género a los botones de Vender e Inventario cuando hay dos del mismo tipo en el colegio.
+
+**Tanda 2 (después de publicar):** REV-12, 15, 16, 17, 18, 19, 20, 23, 27, 28, 30, 31, 32.
 **Tanda 3 (cuando crezca el uso):** REV-33, 34, 35. **Datos:** REV-08 (cargar precios).
 
 **Ojo:** la IP sigue en el historial de git (commits anteriores). El SSH solo acepta tu IP, así que el riesgo es bajo.

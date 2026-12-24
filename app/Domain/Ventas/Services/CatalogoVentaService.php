@@ -28,6 +28,7 @@ use App\Domain\Inventario\Models\MovimientoInventario;
 use App\Domain\Inventario\Services\InventarioService;
 use App\Support\AlcanceResponsable;
 use App\Support\Centavos;
+use App\Support\NombreProducto;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -111,9 +112,12 @@ class CatalogoVentaService
                 }
             }
 
+            // REV-21: dos productos del mismo tipo en el colegio no se ven iguales.
+            $nombres = NombreProducto::paraLista($modelos);
+
             $productos = $modelos->map(fn (Modelo $modelo) => [
                 'clave' => 'm'.$modelo->id,
-                'nombre' => $modelo->prenda->nombre,
+                'nombre' => $nombres[$modelo->id],
                 'linea' => $modelo->responsable->codigo,
                 'es_conjunto' => false,
                 'tallas' => $this->ordenarPorTalla($modelo->skus)->map(fn (Sku $sku) => [
