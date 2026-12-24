@@ -46,7 +46,8 @@ class InventarioService
     ): MovimientoInventario {
         if ($tipo === TipoMovimientoInventario::INVENTARIO_INICIAL && $this->tieneInventarioInicial($sku, $ubicacion)) {
             $donde = $ubicacion ? " en {$ubicacion}" : '';
-            throw new InvalidArgumentException("El SKU {$sku->codigo} ya tiene inventario inicial{$donde}; corrige con un ajuste.");
+            $sku->loadMissing(['modelo' => fn ($q) => $q->withoutGlobalScopes()->with('prenda'), 'talla']);
+            throw new InvalidArgumentException("{$sku->modelo?->prenda?->nombre} talla {$sku->talla?->codigo} ya tiene inventario inicial{$donde}; corrige con un ajuste.");
         }
 
         return MovimientoInventario::create([

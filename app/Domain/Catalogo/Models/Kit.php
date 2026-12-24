@@ -18,6 +18,7 @@ use App\Support\Codigo;
 use App\Support\Concerns\FiltraPorResponsable;
 use App\Support\Concerns\GeneraCodigo;
 use App\Support\Concerns\SeBorraSoloSinUso;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -48,6 +49,16 @@ class Kit extends Model
         $nombre = $colegio ? str_ireplace($colegio->nombre, '', (string) $this->nombre) : $this->nombre;
 
         return Codigo::unir($colegio?->codigo, Codigo::segmento($nombre));
+    }
+
+    /**
+     * "Chompa_deportiva" se muestra (y se vuelve a guardar) como "Chompa
+     * deportiva": la familia no tiene que cuidar cómo lo escribe. El código
+     * no cambia (trata "_" y espacio igual).
+     */
+    protected function nombre(): Attribute
+    {
+        return Attribute::get(fn (?string $valor) => $valor === null ? null : trim(preg_replace('/\s+/', ' ', str_replace('_', ' ', $valor))));
     }
 
     protected function casts(): array

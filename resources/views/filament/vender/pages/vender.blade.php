@@ -74,7 +74,8 @@
             @if ($this->producto)
                 @foreach ($this->producto['aparte'] as $pieza)
                     <div class="pos-paso" wire:key="aparte-{{ $pieza['modelo_id'] }}">
-                        <h3><span>Talla de {{ mb_strtolower($pieza['nombre']) }}</span></h3>
+                        {{-- Primero la talla de las piezas que van aparte (medias), luego la del conjunto. --}}
+                        <h3><span>{{ $loop->iteration }}. Elige la talla de {{ mb_strtolower($pieza['nombre']) }}</span></h3>
                         <div class="pos-rejilla tallas">
                             @foreach ($pieza['tallas'] as $talla)
                                 <button type="button" wire:key="aparte-{{ $pieza['modelo_id'] }}-{{ $talla['talla_id'] }}"
@@ -94,6 +95,8 @@
                             Toca la talla que pidieron y no había
                         @elseif ($soloUnaParte && $parte !== null)
                             Talla de la {{ mb_strtolower($this->producto['partes'][$parte]['nombre']) }} que se lleva
+                        @elseif ($this->producto['aparte'])
+                            {{ count($this->producto['aparte']) + 1 }}. Elige la talla de {{ mb_strtolower($this->producto['nombre']) }} (toca para agregar)
                         @else
                             Talla (toca para agregar)
                         @endif

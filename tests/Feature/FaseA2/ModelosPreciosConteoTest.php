@@ -103,12 +103,15 @@ it('registra precios de varias tallas en una sola acción y deja igual las vací
         ->and((float) $skus[0]->preciosVenta()->first()->precio)->toBe(15.0);
 });
 
-it('si un precio choca con la fecha de otro, no guarda ninguno', function () {
+it('si un precio choca con la fecha de otro de un día anterior, no guarda ninguno', function () {
     $modelo = modeloConSkus();
     $skus = $modelo->skus()->with('talla')->get()->sortBy('talla.orden')->values();
     $datos = fn (array $filas) => ['filas' => $filas, 'incluye_iva' => true, 'vigente_desde' => '2026-10-01', 'responsable_id' => test()->rm->id];
 
+    // Registrado otro día: ya no es "un error de hoy" que se pueda corregir.
+    $this->travel(-1)->days();
     Livewire::test(ListModelos::class)->callTableAction('precios', $modelo, data: $datos([['sku_id' => $skus[0]->id, 'nuevo' => 15]]));
+    $this->travelBack();
 
     // Segunda vez, misma fecha: la talla 30 sería válida, pero la 28 choca → nada se guarda.
     Livewire::test(ListModelos::class)->callTableAction('precios', $modelo, data: $datos([

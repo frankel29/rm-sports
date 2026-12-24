@@ -163,6 +163,8 @@ class ModelosTable
             ->label('Precios')
             ->icon('heroicon-o-currency-dollar')
             ->modalHeading(fn (Modelo $record) => "Precios de {$record->prenda->nombre} {$record->colegio->nombre}")
+            ->modalDescription('Si te equivocaste en un precio que pusiste hoy, escríbelo otra vez aquí: se corrige.')
+            ->modalSubmitActionLabel('Guardar precios')
             ->fillForm(fn (Modelo $record) => [
                 'responsable_id' => $record->responsable_id,
                 'incluye_iva' => true,
@@ -224,7 +226,8 @@ class ModelosTable
 
                         foreach ($filas as $fila) {
                             $sku = $record->skus()->findOrFail($fila['sku_id']);
-                            $servicio->registrar($sku, (float) $fila['nuevo'], (bool) $data['incluye_iva'], $desde, $responsable);
+                            // Si ya se le puso precio hoy, este lo corrige (no hay que borrar talla por talla).
+                            $servicio->registrar($sku, (float) $fila['nuevo'], (bool) $data['incluye_iva'], $desde, $responsable, reemplazarErrorDeHoy: true);
                         }
                     });
                 } catch (InvalidArgumentException $e) {
@@ -242,6 +245,7 @@ class ModelosTable
             ->label('Conteo inicial')
             ->icon('heroicon-o-clipboard-document-check')
             ->modalHeading(fn (Modelo $record) => "Conteo inicial de {$record->prenda->nombre} {$record->colegio->nombre}")
+            ->modalSubmitActionLabel('Guardar conteo')
             ->fillForm(function (Modelo $record) {
                 $inventario = app(InventarioService::class);
 

@@ -13,10 +13,12 @@
 namespace App\Filament\Resources\Kits\RelationManagers;
 
 use App\Domain\Catalogo\Models\KitComponente;
+use App\Domain\Catalogo\Models\Modelo;
 use App\Domain\Catalogo\Models\PrecioVenta;
 use App\Domain\Catalogo\Services\PrecioVentaService;
 use App\Filament\Actions\AvisarSiFalla;
 use App\Filament\Actions\BorrarErrorDeHoy;
+use App\Support\Formato;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
@@ -50,17 +52,22 @@ class PreciosEnConjuntoRelationManager extends RelationManager
             // el administrador RM pone lo que cobra GL por las medias del interior.
             ->modifyQueryUsing(fn ($query) => $query->with(['modelo' => fn ($q) => $q->withoutGlobalScopes()->with(['prenda', 'responsable'])]))
             ->columns([
-                TextColumn::make('modelo.prenda.nombre')
-                    ->label('Pieza'),
-                TextColumn::make('modelo.responsable.codigo')
+                // La pieza puede ser de la otra línea (medias GL): se lee sin el filtro
+                // de línea, porque la tabla no usa la relación ya cargada.
+                TextColumn::make('pieza')
+                    ->label('Pieza')
+                    ->state(fn (KitComponente $record) => $this->pieza($record)?->prenda?->nombre),
+                TextColumn::make('linea')
                     ->label('Línea')
-                    ->badge(),
+                    ->badge()
+                    ->state(fn (KitComponente $record) => $this->pieza($record)?->responsable?->codigo),
                 TextColumn::make('cantidad')
-                    ->label('Cantidad'),
+                    ->label('Cantidad')
+                    ->formatStateUsing(fn ($state) => Formato::cantidad($state)),
                 TextColumn::make('precio_en_conjunto')
                     ->label('Precio dentro del conjunto')
                     ->state(fn (KitComponente $record) => $precios->vigente($record)?->precio)
-                    ->money('USD')
+                    ->formatStateUsing(fn ($state) => '$'.Formato::dinero($state))
                     ->placeholder('—'),
             ])
             ->recordActions([
@@ -91,6 +98,7 @@ class PreciosEnConjuntoRelationManager extends RelationManager
                             vigenteDesde: Carbon::parse($data['vigente_desde']),
                             responsable: $this->getOwnerRecord()->responsable,
                             notas: $data['notas'] ?? null,
+                            reemplazarErrorDeHoy: true,
                         ));
                     }),
                 // Regla 9: no se edita; solo se borra un error de hoy y vuelve el anterior.
@@ -112,6 +120,14 @@ class PreciosEnConjuntoRelationManager extends RelationManager
                         }
                     }),
             ]);
+    }
+
+    /** El producto de la pieza, sin el filtro de línea. */
+    private function pieza(KitComponente $componente): ?Modelo
+    {
+        return once(fn () => Modelo::query()->withoutGlobalScopes()->with(['prenda', 'responsable'])
+            ->whereIn('id', $this->getOwnerRecord()->componentes()->pluck('modelo_id'))->get()->keyBy('id'))
+            ->get($componente->modelo_id);
     }
 
     /**

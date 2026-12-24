@@ -89,12 +89,28 @@ it('borrar un precio de talla no reabre el de otra talla ni el de otro producto'
         ->and($b->preciosVenta()->whereNull('vigente_hasta')->count())->toBe(1);
 });
 
-it('registrar dos precios el mismo día en una talla avisa, no rompe la pantalla', function () {
+// Regla nueva (arreglos de la guía, 2026-12-23): un precio puesto HOY se
+// corrige registrándolo otra vez; chocar con uno de OTRO día sigue avisando.
+it('registrar dos precios el mismo día en una talla corrige el de hoy, sin pantalla de error', function () {
     $sku = $this->sku($this->producto('Camiseta', $this->rm), precio: 6, desde: today()->toDateString());
 
     Livewire::actingAs($this->adminRm)
         ->test(PreciosVentaRelationManager::class, ['ownerRecord' => $sku, 'pageClass' => EditSku::class])
         ->callTableAction('registrarPrecio', data: ['precio' => 7, 'vigente_desde' => today()->toDateString(), 'responsable_id' => $this->rm->id])
+        ->assertHasNoTableActionErrors();
+
+    expect($sku->preciosVenta()->count())->toBe(1)
+        ->and($sku->preciosVenta()->first()->precio)->toBe('7.00');
+});
+
+it('chocar con un precio registrado otro día avisa, no rompe la pantalla', function () {
+    $this->travel(-2)->days();
+    $sku = $this->sku($this->producto('Camiseta', $this->rm), precio: 6, desde: today()->addDays(5)->toDateString());
+    $this->travelBack();
+
+    Livewire::actingAs($this->adminRm)
+        ->test(PreciosVentaRelationManager::class, ['ownerRecord' => $sku, 'pageClass' => EditSku::class])
+        ->callTableAction('registrarPrecio', data: ['precio' => 7, 'vigente_desde' => today()->addDays(3)->toDateString(), 'responsable_id' => $this->rm->id])
         ->assertNotified();
 
     expect($sku->preciosVenta()->count())->toBe(1);
@@ -121,7 +137,7 @@ it('CON-06: el administrador RM fija el precio de las medias de GL dentro de su 
     expect($medias->preciosVenta()->count())->toBe(1);
 });
 
-it('fijar dos veces el mismo día el precio de una pieza del conjunto avisa, no rompe la pantalla', function () {
+it('fijar dos veces el mismo día el precio de una pieza del conjunto corrige el de hoy, sin pantalla de error', function () {
     $kit = $this->conjunto('Interior', $this->rm, [$this->producto('Camiseta', $this->rm), $this->producto('Medias', $this->gl)]);
     $medias = $kit->componentes()->latest('id')->first();
     app(PrecioVentaService::class)->registrar($medias, 15, true, Carbon::today(), $this->rm);
@@ -129,7 +145,9 @@ it('fijar dos veces el mismo día el precio de una pieza del conjunto avisa, no 
     Livewire::actingAs($this->adminRm)
         ->test(PreciosEnConjuntoRelationManager::class, ['ownerRecord' => $kit, 'pageClass' => EditKit::class])
         ->callTableAction('fijarPrecio', $medias, data: ['precio' => 1.5, 'vigente_desde' => today()->toDateString()])
-        ->assertNotified();
+        ->assertHasNoTableActionErrors();
+
+    expect(app(PrecioVentaService::class)->vigente($medias)->precio)->toBe('1.50');
 });
 
 it('no acepta un precio de venta negativo', function () {

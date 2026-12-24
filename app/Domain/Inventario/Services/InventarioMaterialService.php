@@ -36,7 +36,7 @@ class InventarioMaterialService
         ?string $nota = null,
     ): MovimientoMaterial {
         if ($tipo === TipoMovimientoMaterial::INVENTARIO_INICIAL && $this->tieneInventarioInicial($material)) {
-            throw new InvalidArgumentException("El material {$material->codigo} ya tiene inventario inicial; corrige con un ajuste.");
+            throw new InvalidArgumentException("El material {$material->nombre} ya tiene inventario inicial; corrige con un ajuste.");
         }
 
         return MovimientoMaterial::create([

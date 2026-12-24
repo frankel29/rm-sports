@@ -20,6 +20,7 @@ use App\Domain\Catalogo\Models\Talla;
 use App\Domain\Catalogo\Services\PrecioVentaService;
 use App\Filament\Actions\AvisarSiFalla;
 use App\Filament\Actions\BorrarErrorDeHoy;
+use App\Support\Formato;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -76,7 +77,7 @@ class PreciosVentaRelationManager extends RelationManager
                     ->visible($esConjunto),
                 TextColumn::make('precio')
                     ->label('Precio')
-                    ->money('USD'),
+                    ->formatStateUsing(fn ($state) => '$'.Formato::dinero($state)),
                 IconColumn::make('incluye_iva')
                     ->label('Incluye IVA')
                     ->boolean(),
@@ -130,6 +131,7 @@ class PreciosVentaRelationManager extends RelationManager
                             responsable: Responsable::query()->findOrFail($data['responsable_id']),
                             notas: $data['notas'] ?? null,
                             talla: filled($data['talla_id'] ?? null) ? Talla::query()->findOrFail($data['talla_id']) : null,
+                            reemplazarErrorDeHoy: true,
                         ));
                     }),
             ])

@@ -20,6 +20,7 @@ use App\Domain\Costeo\Models\TarifaManoObra;
 use App\Support\Codigo;
 use App\Support\Concerns\GeneraCodigo;
 use App\Support\Concerns\SeBorraSoloSinUso;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -38,6 +39,16 @@ class Prenda extends Model
     public function codigoBase(): string
     {
         return Codigo::segmento($this->nombre);
+    }
+
+    /**
+     * "Chompa_deportiva" se muestra (y se vuelve a guardar) como "Chompa
+     * deportiva": la familia no tiene que cuidar cómo lo escribe. El código
+     * no cambia (trata "_" y espacio igual).
+     */
+    protected function nombre(): Attribute
+    {
+        return Attribute::get(fn (?string $valor) => $valor === null ? null : trim(preg_replace('/\s+/', ' ', str_replace('_', ' ', $valor))));
     }
 
     protected function casts(): array

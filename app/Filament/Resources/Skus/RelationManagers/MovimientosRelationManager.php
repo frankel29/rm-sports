@@ -10,6 +10,7 @@
 
 namespace App\Filament\Resources\Skus\RelationManagers;
 
+use App\Support\Formato;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -38,6 +39,7 @@ class MovimientosRelationManager extends RelationManager
                     ->badge(),
                 TextColumn::make('cantidad')
                     ->label('Cantidad')
+                    ->formatStateUsing(fn ($state) => Formato::cantidad($state))
                     ->color(fn ($state) => $state < 0 ? 'danger' : 'success'),
                 TextColumn::make('ubicacion')
                     ->label('Ubicación'),

@@ -155,3 +155,21 @@ La columna "test previo" se armó por el nombre y tema de cada test, no volviend
 - Tests nuevos: `php vendor/bin/pest --group=revision`. Todo: `php vendor/bin/pest`.
 - La corrida final se hizo en 5 partes a la vez, cada una en su propia base; juntas son los 401 tests.
 - REV-01, REV-24 y REV-31: dos procesos PHP que llaman al mismo servicio (`anular`, `registrarConteo`, `asegurarDeHoy`) con los mismos datos y a la misma hora exacta.
+
+## Arreglos que salieron al armar la guía (2026-12-23)
+
+La sesión que armó la guía para la familia encontró estos problemas. Se corrigieron con tests en `tests/Feature/Guia/`.
+
+| # | Qué se arregló |
+|---|---|
+| 1 | Con la cuenta RM, la pieza GL del Interior (medias) ahora muestra su nombre y su línea en "Precio de cada pieza dentro del conjunto". |
+| 2 | Tipos de prenda y conjuntos con "_" se muestran y se guardan con espacio ("Pantaloneta deportiva"). El código no cambia. |
+| 3 | Un texto largo ya no se sale del botón en el celular. |
+| 4 | Sin códigos a la vista: los avisos dicen "Camiseta deportiva talla 30", y el historial de una talla lleva ese nombre. |
+| 5 | El ingreso tutea: "¿Olvidaste tu contraseña?", "Enviarme el enlace" (`lang/vendor/filament-panels/es/`). |
+| 6 | Precios "$120,00" y cantidades "1" en el historial y en las piezas del conjunto. |
+| 7 | **Regla nueva:** un precio puesto HOY se corrige registrándolo otra vez (botón Precios, Registrar nuevo precio, Fijar precio de pieza); el anterior vuelve a regir. Chocar con un precio de otro día sigue avisando. |
+| 8 | Precios y Conteo inicial dicen "Guardar precios" y "Guardar conteo". |
+| 9 | En el Interior, la venta numera los pasos: "1. Elige la talla de medias", "2. Elige la talla de interior". |
+
+No se cambió, a propósito: después de cobrar se vuelve a elegir el producto (evita agregar por error a la venta del siguiente cliente), y las ventas de días anteriores no se anulan (la caja ya se cerró).

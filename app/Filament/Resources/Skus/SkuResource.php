@@ -23,6 +23,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class SkuResource extends Resource
@@ -32,6 +34,20 @@ class SkuResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'codigo';
+
+    /**
+     * "Camiseta deportiva La Salle talla 30" en vez del código (regla 16).
+     */
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        if (! $record instanceof Sku) {
+            return parent::getRecordTitle($record);
+        }
+
+        $record->loadMissing(['modelo.prenda', 'modelo.colegio', 'talla']);
+
+        return trim("{$record->modelo?->prenda?->nombre} {$record->modelo?->colegio?->nombre} talla {$record->talla?->codigo}");
+    }
 
     protected static UnitEnum|string|null $navigationGroup = null;
 

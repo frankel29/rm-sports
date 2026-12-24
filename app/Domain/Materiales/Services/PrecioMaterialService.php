@@ -47,7 +47,7 @@ class PrecioMaterialService
     ): PrecioMaterial {
         if ($material->precios()->whereDate('vigente_desde', '>=', $vigenteDesde)->exists()) {
             throw new InvalidArgumentException(
-                "{$material->codigo} ya tiene un precio desde {$vigenteDesde->format('d/m/Y')} o una fecha posterior; usa una fecha más reciente."
+                "{$material->nombre} ya tiene un precio desde {$vigenteDesde->format('d/m/Y')} o una fecha posterior; usa una fecha más reciente."
             );
         }
 

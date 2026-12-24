@@ -24,6 +24,7 @@ use App\Domain\Catalogo\Models\PrecioVenta;
 use App\Domain\Catalogo\Models\Responsable;
 use App\Domain\Catalogo\Models\Sku;
 use App\Domain\Catalogo\Models\Talla;
+use App\Filament\Actions\BorrarErrorDeHoy;
 use App\Support\Centavos;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -69,6 +70,7 @@ class PrecioVentaService
         string $origen = 'CAPTURA',
         ?string $notas = null,
         ?Talla $talla = null,
+        bool $reemplazarErrorDeHoy = false,
     ): PrecioVenta {
         if ($talla && ! $vendible instanceof Kit) {
             throw new InvalidArgumentException('Solo los conjuntos llevan precio por talla: el SKU ya es una talla.');
@@ -77,7 +79,11 @@ class PrecioVentaService
         $etiqueta = $vendible instanceof KitComponente
             // La pieza puede ser de la otra línea (medias GL en el interior RM): sin filtro (REV-04).
             ? 'La pieza '.($vendible->modelo()->withoutGlobalScopes()->with('prenda')->first()?->prenda?->nombre ?? '').' del conjunto'
-            : $vendible->codigo.($talla ? " talla {$talla->codigo}" : '');
+            : $this->nombre($vendible).($talla ? " talla {$talla->codigo}" : '');
+
+        if ($reemplazarErrorDeHoy) {
+            $this->borrarErrorDeHoy($vendible, $vigenteDesde, $talla);
+        }
 
         if ($this->deTalla($vendible->preciosVenta(), $talla)->whereDate('vigente_desde', '>=', $vigenteDesde)->exists()) {
             throw new InvalidArgumentException(
@@ -166,6 +172,40 @@ class PrecioVentaService
         $porcentaje = $iva ? (float) $iva->porcentaje : 0.0;
 
         return round((float) $precio->precio * (1 + $porcentaje / 100), 2);
+    }
+
+    /**
+     * Corregir el precio del día (arreglo 7 de la guía): si hay un precio con
+     * esa misma fecha que se registró HOY, es un error de hoy y se reemplaza
+     * (el anterior vuelve a regir, como con "Borrar (error de hoy)"). Lo de
+     * días anteriores nunca se toca (regla 9).
+     */
+    private function borrarErrorDeHoy(Sku|Kit|KitComponente $vendible, CarbonInterface $vigenteDesde, ?Talla $talla): void
+    {
+        $deHoy = $this->deTalla($vendible->preciosVenta()->withoutGlobalScopes(), $talla)
+            ->whereDate('vigente_desde', $vigenteDesde)
+            ->whereDate('created_at', today())
+            ->get();
+
+        foreach ($deHoy as $precio) {
+            BorrarErrorDeHoy::reabrirAnterior($precio, ['vendible_type', 'vendible_id', 'talla_id']);
+            $precio->newQueryWithoutScopes()->whereKey($precio->getKey())->delete();
+        }
+    }
+
+    /**
+     * Cómo lo nombra la familia, sin códigos: "Camiseta deportiva talla 30",
+     * "Interior".
+     */
+    private function nombre(Sku|Kit $vendible): string
+    {
+        if ($vendible instanceof Kit) {
+            return $vendible->nombre;
+        }
+
+        $vendible->loadMissing(['modelo' => fn ($q) => $q->withoutGlobalScopes()->with('prenda'), 'talla']);
+
+        return trim(($vendible->modelo?->prenda?->nombre ?? 'El producto')." talla {$vendible->talla?->codigo}");
     }
 
     private function vigenteExacto(Sku|Kit|KitComponente $vendible, CarbonInterface $fecha, ?Talla $talla): ?PrecioVenta

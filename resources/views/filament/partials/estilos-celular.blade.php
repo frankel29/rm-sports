@@ -18,7 +18,7 @@
     .pos-paso h3 button { text-transform: none; letter-spacing: 0; color: var(--pos-marca); font-size: .85rem; }
     .pos-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; }
     .pos-rejilla.tallas { grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); }
-    .pos-boton { display: block; width: 100%; text-align: left; padding: .75rem .8rem; border: 1px solid var(--pos-borde); border-radius: .75rem; background: var(--pos-suave); font-weight: 600; line-height: 1.2; min-height: 3.2rem; }
+    .pos-boton { display: block; width: 100%; text-align: left; padding: .75rem .8rem; border: 1px solid var(--pos-borde); border-radius: .75rem; background: var(--pos-suave); font-weight: 600; line-height: 1.2; min-height: 3.2rem; overflow-wrap: anywhere; }
     .pos-boton:active { transform: scale(.98); }
     .pos-boton.elegido { border-color: var(--pos-marca); background: var(--pos-marca-suave); box-shadow: 0 0 0 1px var(--pos-marca); }
     .pos-boton small { display: block; font-weight: 500; font-size: .75rem; color: var(--pos-gris); margin-top: .15rem; }
